@@ -1,0 +1,26 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Member Login | ActiveFit</title><link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="style (1).css"></head>
+<body><header class="nav"><div class="container"><a class="logo" href="index.html"><i>🏋</i>Active<b>Fit</b></a>
+<nav><ul><li><a href="index.html">Home</a></li><li><a href="about.html">About Us</a></li><li><a href="plans.html">Membership Plans</a></li><li><a href="login.html" class="active">Login</a></li><li><a class="btn btn-green" href="register.html">Register</a></li></ul></nav></div></header><main class="login"><section class="login-art"><span class="eyebrow">ActiveFit Subang Jaya</span><h2>A stronger you starts with one step.</h2><p>One welcoming gym. Simple memberships. Progress you can see.</p><small>12, Jalan SS 15/4 · Subang Jaya</small></section>
+<section class="login-form"><span class="eyebrow">Welcome back</span><h1>Member login</h1><p class="muted">Sign in to continue your fitness journey.</p>
+<div class="tabs" role="tablist"><button class="on" data-role="member">Member</button><button data-role="staff">Staff</button></div>
+<form id="f" novalidate><label for="email">Email address</label><div class="field"><input id="email" type="email" autocomplete="email" value="amir.hakim@email.com"><span class="ico" id="eok">✔</span></div>
+<label for="pw">Password</label><div class="field"><input id="pw" type="password" autocomplete="current-password" value="activefit123"><button type="button" class="ico" id="eye" aria-label="Show password">👁</button></div>
+<p id="msg"></p><p class="demo" id="demo">Demo member: amir.hakim@email.com / activefit123</p>
+<div class="opts"><label style="margin:0"><input type="checkbox"> Remember me</label><a href="#">Forgot password?</a></div>
+<button class="btn btn-green" id="go" style="padding:16px 26px">Login as member</button>
+<p class="reg">New to ActiveFit? <a href="register.html">Register for a membership</a></p><div class="info">Your membership and fitness records stay in your member portal.</div></form></section></main><script>
+const $=id=>document.getElementById(id),em=$("email"),pw=$("pw"),msg=$("msg");let role="member";
+const D={member:["amir.hakim@email.com","activefit123","member-dashboard.html"],staff:["staff@activefit.my","staff12345","staff-dashboard.html"]};
+function check(){const e=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em.value),p=pw.value.length>=8;
+em.className=e?"ok":"bad";pw.className=p?"ok":"bad";$("eok").style.display=e?"":"none";
+msg.className=e&&p?"":"err";msg.textContent=e&&p?"✓ Your email and password format are valid.":(!e?"Enter a valid email address.":"Password must be at least 8 characters.");return e&&p}
+[em,pw].forEach(i=>i.addEventListener("input",check));check();
+$("eye").onclick=()=>{pw.type=pw.type==="password"?"text":"password"};
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tabs button").forEach(x=>x.classList.remove("on"));b.classList.add("on");role=b.dataset.role;
+$("go").textContent="Login as "+role;$("demo").textContent="Demo "+role+": "+D[role][0]+" / "+D[role][1];em.value=D[role][0];pw.value=D[role][1];check()});
+$("f").addEventListener("submit",ev=>{ev.preventDefault();if(!check())return;
+if(em.value===D[role][0]&&pw.value===D[role][1]){location.href=D[role][2]}else{msg.className="err";msg.textContent="Email or password is incorrect."}});
+$("go").onclick=()=>$("f").requestSubmit();
+</script></body></html>
