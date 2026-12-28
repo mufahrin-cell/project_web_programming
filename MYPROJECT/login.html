@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login — ActiveFit Gym</title>
+    <link rel="stylesheet" href="css/login.css" />
+</head>
+
+<body>
+    <header class="public-header">
+        <div class="nav-wrap">
+            <a class="logo" href="index.html">
+                <span class="logo-mark"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+                        <path d="M6 7v10M18 7v10M3 9v6M21 9v6M6 12h12" />
+                    </svg></span>
+                <span>Active<span>Fit</span></span>
+            </a>
+            <button class="mobile-menu" onclick="document.getElementById('pubNav').classList.toggle('open')"
+                aria-label="Toggle menu">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+                    stroke-linecap="round">
+                    <path d="M4 7h16M4 12h16M4 17h16" />
+                </svg>
+            </button>
+            <nav class="public-nav" id="pubNav">
+                <a href="index.html">Home</a>
+                <a href="about.html">About Us</a>
+                <a href="plans.html">Membership Plans</a>
+                <a href="login.html" class="active">Login</a>
+                <a href="register.html" class="btn btn-primary">Register</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="auth-layout">
+        <aside class="auth-aside"
+            style="background-image: url('https://images.unsplash.com/photo-1534438327276-14e5300c3a48?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixlib=rb-4.1.0&q=85&w=1600')">
+            <div class="auth-aside-content">
+                <span class="eyebrow light">WELCOME TO ACTIVEFIT</span>
+                <h2>Keep showing up for yourself.</h2>
+                <p>Access your membership and fitness progress in one place.</p>
+            </div>
+        </aside>
+        <section class="auth-panel">
+            <div class="auth-card">
+                <span class="eyebrow">MEMBER ACCESS</span>
+                <h1>Welcome back</h1>
+                <p>Enter your details to continue.</p>
+
+                <div class="role-switch" role="group" aria-label="Select login role">
+                    <button type="button" id="btnMember" class="active" onclick="setRole('member')">Member</button>
+                    <button type="button" id="btnStaff" onclick="setRole('staff')">Staff</button>
+                </div>
+
+                <form class="form-stack" id="loginForm" onsubmit="handleLogin(event)">
+                    <label class="field">
+                        <span>Email address</span>
+                        <div class="input-wrap" id="emailWrap">
+                            <input type="email" id="email" value="amir.hakim@email.com" placeholder="name@email.com"
+                                required />
+                        </div>
+                    </label>
+                    <label class="field">
+                        <span>Password</span>
+                        <div class="input-wrap" id="passWrap">
+                            <input type="password" id="password" value="activefit123" placeholder="Enter your password"
+                                required />
+                            <button type="button" onclick="togglePass('password')" aria-label="Show password">
+                                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="1.9">
+                                    <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z" />
+                                    <circle cx="12" cy="12" r="2.5" />
+                                </svg>
+                            </button>
+                        </div>
+                    </label>
+                    <button type="submit" class="btn btn-primary full-btn" id="submitBtn">Login as member</button>
+                </form>
+                <p class="auth-switch">Don't have an account? <a href="register.html">Register now</a></p>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        let currentRole = "member";
+        function setRole(role) {
+            currentRole = role;
+            document.getElementById("btnMember").classList.toggle("active", role === "member");
+            document.getElementById("btnStaff").classList.toggle("active", role === "staff");
+            document.getElementById("submitBtn").textContent = "Login as " + role;
+            document.getElementById("email").value = role === "staff" ? "staff@activefit.my" : "amir.hakim@email.com";
+            document.getElementById("password").value = role === "staff" ? "staff12345" : "activefit123";
+        }
+        function togglePass(id) {
+            const el = document.getElementById(id);
+            el.type = el.type === "password" ? "text" : "password";
+        }
+        function handleLogin(e) {
+            e.preventDefault();
+            window.location.href = currentRole === "staff" ? "staffdashboard.html" : "memberdashboard.html";
+        }
+    </script>
+</body>
+
+</html>

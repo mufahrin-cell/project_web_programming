@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Staff Profile — ActiveFit Gym</title>
+    <link rel="stylesheet" href="css/staffprofile.css" />
+</head>
+
+<body>
+    <div class="portal">
+        <button class="dashboard-menu" onclick="toggleSidebar()" aria-label="Open menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+                stroke-linecap="round">
+                <path d="M4 7h16M4 12h16M4 17h16" />
+            </svg>
+            Menu
+        </button>
+        <button class="sidebar-scrim hidden" id="sidebarScrim" onclick="toggleSidebar()"
+            aria-label="Close menu"></button>
+
+        <aside class="sidebar" id="sidebar">
+            <a class="logo logo-inverse" href="index.html">
+                <span class="logo-mark"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+                        <path d="M6 7v10M18 7v10M3 9v6M21 9v6M6 12h12" />
+                    </svg></span>
+                <span>Active<span>Fit</span></span>
+            </a>
+            <div class="role-label">STAFF PORTAL</div>
+            <nav>
+                <a href="staffdashboard.html"><span class="nav-dot"></span>Dashboard</a>
+                <a href="management.html"><span class="nav-dot"></span>Management</a>
+                <a href="payments.html"><span class="nav-dot"></span>Payment Verification</a>
+                <a href="fitnessrecords.html"><span class="nav-dot"></span>Fitness Records</a>
+                <a href="reports.html"><span class="nav-dot"></span>Reports</a>
+                <a href="staffprofile.html" class="active"><span class="nav-dot"></span>Profile</a>
+            </nav>
+            <div class="sidebar-user">
+                <span class="avatar">SL</span>
+                <span><strong>Siti Liyana</strong><small>Staff Administrator</small></span>
+            </div>
+            <a href="index.html" class="logout">Logout</a>
+        </aside>
+
+        <main class="portal-main">
+            <header class="portal-header">
+                <div>
+                    <p>Staff administration</p>
+                    <h1>My Profile</h1>
+                    <span>Keep your personal details up to date.</span>
+                </div>
+                <div class="header-user">
+                    <span class="online-dot"></span>
+                    <div><strong>Siti Liyana</strong><small>Staff</small></div>
+                    <span class="avatar">SL</span>
+                </div>
+            </header>
+
+            <div class="portal-content">
+                <div class="profile-layout">
+                    <section class="panel profile-summary">
+                        <span class="large-avatar">SL</span>
+                        <h2>Siti Liyana</h2>
+                        <p>Staff Administrator</p>
+                        <span class="badge active">Active account</span>
+                    </section>
+
+                    <section class="panel">
+                        <div class="panel-title">
+                            <div>
+                                <h2>Personal information</h2>
+                                <p>Edit your contact and account details.</p>
+                            </div>
+                        </div>
+                        <form class="form-stack" onsubmit="event.preventDefault(); alert('Profile changes saved!');">
+                            <div class="form-row">
+                                <label class="field"><span>Staff ID</span><input value="STF008" readonly /></label>
+                                <label class="field"><span>Full name</span><input
+                                        value="Siti Liyana Binti Ahmad" /></label>
+                            </div>
+                            <div class="form-row">
+                                <label class="field"><span>Email address</span><input type="email"
+                                        value="liyana@activefit.my" /></label>
+                                <label class="field"><span>Phone number</span><input type="tel"
+                                        value="017-338 9201" /></label>
+                            </div>
+                            <label class="field">
+                                <span>New password (optional)</span>
+                                <div class="input-wrap">
+                                    <input type="password" id="newPass" placeholder="Enter your password" />
+                                    <button type="button" onclick="togglePass('newPass')" aria-label="Show password">
+                                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none"
+                                            stroke="currentColor" stroke-width="1.9">
+                                            <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z" />
+                                            <circle cx="12" cy="12" r="2.5" />
+                                        </svg>
+                                    </button>
+                                </div>
+                            </label>
+                            <div><button type="submit" class="btn btn-primary">Save changes</button></div>
+                        </form>
+                    </section>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        function toggleSidebar() {
+            document.getElementById("sidebar").classList.toggle("sidebar-open");
+            document.getElementById("sidebarScrim").classList.toggle("hidden");
+        }
+        function togglePass(id) {
+            const el = document.getElementById(id);
+            el.type = el.type === "password" ? "text" : "password";
+        }
+    </script>
+</body>
+
+</html>
