@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>My Membership — ActiveFit Gym</title>
+    <link rel="stylesheet" href="css/membership.css" />
+</head>
+
+<body>
+    <div class="portal">
+        <button class="dashboard-menu" onclick="toggleSidebar()" aria-label="Open menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+                stroke-linecap="round">
+                <path d="M4 7h16M4 12h16M4 17h16" />
+            </svg>
+            Menu
+        </button>
+        <button class="sidebar-scrim hidden" id="sidebarScrim" onclick="toggleSidebar()"
+            aria-label="Close menu"></button>
+
+        <aside class="sidebar" id="sidebar">
+            <a class="logo logo-inverse" href="index.html">
+                <span class="logo-mark"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+                        <path d="M6 7v10M18 7v10M3 9v6M21 9v6M6 12h12" />
+                    </svg></span>
+                <span>Active<span>Fit</span></span>
+            </a>
+            <div class="role-label">MEMBER PORTAL</div>
+            <nav>
+                <a href="memberdashboard.html"><span class="nav-dot"></span>Dashboard</a>
+                <a href="membership.html" class="active"><span class="nav-dot"></span>My Membership</a>
+                <a href="tracking.html"><span class="nav-dot"></span>Fitness Tracking</a>
+                <a href="memberprofile.html"><span class="nav-dot"></span>My Profile</a>
+            </nav>
+            <div class="sidebar-user">
+                <span class="avatar">AH</span>
+                <span><strong>Amir Hakim</strong><small>Member ID AF1024</small></span>
+            </div>
+            <a href="index.html" class="logout">Logout</a>
+        </aside>
+
+        <main class="portal-main">
+            <header class="portal-header">
+                <div>
+                    <p>Member portal</p>
+                    <h1>My Membership</h1>
+                    <span>View and manage your ActiveFit membership.</span>
+                </div>
+                <div class="header-user">
+                    <span class="online-dot"></span>
+                    <div><strong>Amir Hakim</strong><small>Standard Member</small></div>
+                    <span class="avatar">AH</span>
+                </div>
+            </header>
+
+            <div class="portal-content">
+                <section class="membership-card">
+                    <div class="membership-top">
+                        <span>ACTIVE MEMBERSHIP</span>
+                        <span class="badge active">Active</span>
+                    </div>
+                    <div class="membership-body">
+                        <div>
+                            <p>Current plan</p>
+                            <h2>Standard</h2>
+                            <span>3 Months · Full gym access</span>
+                        </div>
+                        <div class="membership-details">
+                            <div><span>Member ID</span><strong>AF1024</strong></div>
+                            <div><span>Start date</span><strong>01 Jul 2025</strong></div>
+                            <div><span>Expiry date</span><strong>30 Sep 2025</strong></div>
+                            <div><span>Amount paid</span><strong>RM159.00</strong></div>
+                        </div>
+                    </div>
+                    <div class="membership-actions">
+                        <p>
+                            <strong>84 days remaining</strong>
+                            <span><i style="width: 61%;"></i></span>
+                        </p>
+                        <div>
+                            <button type="button" class="btn btn-primary"
+                                onclick="openModal('Renew membership', 'A renewal application will be sent to staff. Membership activates only after payment is verified.')">Apply
+                                / Renew</button>
+                            <button type="button" class="btn btn-danger"
+                                onclick="openModal('Request cancellation', 'Your access remains active until staff reviews this request.')">Request
+                                cancellation</button>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="panel">
+                    <div class="panel-title stacked-mobile">
+                        <div>
+                            <h2>Membership history</h2>
+                            <p>Read-only record of your applications and renewals.</p>
+                        </div>
+                        <div class="filters">
+                            <label class="search-box">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="1.9">
+                                    <circle cx="11" cy="11" r="7" />
+                                    <path d="m20 20-4-4" />
+                                </svg>
+                                <input placeholder="Search records..." />
+                            </label>
+                            <select>
+                                <option>All statuses</option>
+                                <option>Approved</option>
+                                <option>Pending</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Reference</th>
+                                    <th>Plan</th>
+                                    <th>Application date</th>
+                                    <th>Period</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>APP-250610</td>
+                                    <td>Standard</td>
+                                    <td>10 Jun 2025</td>
+                                    <td>Jul–Sep 2025</td>
+                                    <td><span class="badge approved">Approved</span></td>
+                                </tr>
+                                <tr>
+                                    <td>APP-250302</td>
+                                    <td>Standard</td>
+                                    <td>02 Mar 2025</td>
+                                    <td>Apr–Jun 2025</td>
+                                    <td><span class="badge approved">Approved</span></td>
+                                </tr>
+                                <tr>
+                                    <td>APP-241125</td>
+                                    <td>Standard</td>
+                                    <td>25 Nov 2024</td>
+                                    <td>Jan–Mar 2025</td>
+                                    <td><span class="badge approved">Approved</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section class="panel">
+                    <div class="panel-title stacked-mobile">
+                        <div>
+                            <h2>Payment history</h2>
+                            <p>Payment records are retained and cannot be deleted.</p>
+                        </div>
+                        <div class="filters">
+                            <label class="search-box">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="1.9">
+                                    <circle cx="11" cy="11" r="7" />
+                                    <path d="m20 20-4-4" />
+                                </svg>
+                                <input placeholder="Search payments..." />
+                            </label>
+                            <select>
+                                <option>All payments</option>
+                                <option>Verified</option>
+                                <option>Pending</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Payment ID</th>
+                                    <th>Description</th>
+                                    <th>Date</th>
+                                    <th>Amount</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>PAY-250601</td>
+                                    <td>Standard renewal</td>
+                                    <td>01 Jun 2025</td>
+                                    <td>RM159.00</td>
+                                    <td><span class="badge verified">Verified</span></td>
+                                </tr>
+                                <tr>
+                                    <td>PAY-250302</td>
+                                    <td>Standard membership</td>
+                                    <td>02 Mar 2025</td>
+                                    <td>RM159.00</td>
+                                    <td><span class="badge verified">Verified</span></td>
+                                </tr>
+                                <tr>
+                                    <td>PAY-241201</td>
+                                    <td>Standard membership</td>
+                                    <td>01 Dec 2024</td>
+                                    <td>RM159.00</td>
+                                    <td><span class="badge verified">Verified</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <div class="modal-backdrop hidden" id="confirmModal" role="dialog" aria-modal="true">
+        <div class="modal">
+            <button class="modal-close" onclick="closeModal()" aria-label="Close">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="m6 6 12 12M18 6 6 18" />
+                </svg>
+            </button>
+            <span class="modal-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <path d="m5 12 4 4L19 6" />
+                </svg>
+            </span>
+            <h2 id="modalTitle">Confirm</h2>
+            <p id="modalMessage"></p>
+            <div>
+                <button class="btn btn-primary" onclick="closeModal()">Confirm request</button>
+                <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function toggleSidebar() {
+            document.getElementById("sidebar").classList.toggle("sidebar-open");
+            document.getElementById("sidebarScrim").classList.toggle("hidden");
+        }
+        function openModal(title, message) {
+            document.getElementById("modalTitle").textContent = title;
+            document.getElementById("modalMessage").textContent = message;
+            document.getElementById("confirmModal").classList.remove("hidden");
+        }
+        function closeModal() {
+            document.getElementById("confirmModal").classList.add("hidden");
+        }
+    </script>
+</body>
+
+</html>

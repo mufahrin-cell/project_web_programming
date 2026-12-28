@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Staff Dashboard — ActiveFit Gym</title>
+    <link rel="stylesheet" href="css/staffdashboard.css" />
+</head>
+
+<body>
+    <div class="portal">
+        <button class="dashboard-menu" onclick="toggleSidebar()" aria-label="Open menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+                stroke-linecap="round">
+                <path d="M4 7h16M4 12h16M4 17h16" />
+            </svg>
+            Menu
+        </button>
+        <button class="sidebar-scrim hidden" id="sidebarScrim" onclick="toggleSidebar()"
+            aria-label="Close menu"></button>
+
+        <aside class="sidebar" id="sidebar">
+            <a class="logo logo-inverse" href="index.html">
+                <span class="logo-mark"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+                        <path d="M6 7v10M18 7v10M3 9v6M21 9v6M6 12h12" />
+                    </svg></span>
+                <span>Active<span>Fit</span></span>
+            </a>
+            <div class="role-label">STAFF PORTAL</div>
+            <nav>
+                <a href="staffdashboard.html" class="active"><span class="nav-dot"></span>Dashboard</a>
+                <a href="management.html"><span class="nav-dot"></span>Management</a>
+                <a href="payments.html"><span class="nav-dot"></span>Payment Verification</a>
+                <a href="fitnessrecords.html"><span class="nav-dot"></span>Fitness Records</a>
+                <a href="reports.html"><span class="nav-dot"></span>Reports</a>
+                <a href="staffprofile.html"><span class="nav-dot"></span>Profile</a>
+            </nav>
+            <div class="sidebar-user">
+                <span class="avatar">SL</span>
+                <span><strong>Siti Liyana</strong><small>Staff Administrator</small></span>
+            </div>
+            <a href="index.html" class="logout">Logout</a>
+        </aside>
+
+        <main class="portal-main">
+            <header class="portal-header">
+                <div>
+                    <p>Staff administration</p>
+                    <h1>Dashboard Overview</h1>
+                    <span>Tuesday, 8 July 2025 · ActiveFit Subang Jaya</span>
+                </div>
+                <div class="header-user">
+                    <span class="online-dot"></span>
+                    <div><strong>Siti Liyana</strong><small>Staff</small></div>
+                    <span class="avatar">SL</span>
+                </div>
+            </header>
+
+            <div class="portal-content">
+                <div class="stats-grid four">
+                    <article class="stat-card"><span class="stat-icon"><span></span></span>
+                        <div>
+                            <p>Total members</p>
+                            <h3>528</h3><small>+18 this month</small>
+                        </div>
+                    </article>
+                    <article class="stat-card"><span class="stat-icon green"><span></span></span>
+                        <div>
+                            <p>Active members</p>
+                            <h3>486</h3><small>92% of total members</small>
+                        </div>
+                    </article>
+                    <article class="stat-card"><span class="stat-icon yellow"><span></span></span>
+                        <div>
+                            <p>Pending applications</p>
+                            <h3>12</h3><small>Requires review</small>
+                        </div>
+                    </article>
+                    <article class="stat-card"><span class="stat-icon red"><span></span></span>
+                        <div>
+                            <p>Pending payments</p>
+                            <h3>8</h3><small>Requires verification</small>
+                        </div>
+                    </article>
+                </div>
+
+                <div class="dashboard-grid staff">
+                    <section class="panel chart-panel">
+                        <div class="panel-title">
+                            <div>
+                                <h2>Membership growth</h2>
+                                <p>Active members over the last 6 months</p>
+                            </div>
+                            <span class="metric-up">+12.4%</span>
+                        </div>
+                        <div class="chart">
+                            <div class="y-labels"><span>600</span><span>400</span><span>200</span><span>0</span></div>
+                            <div class="plot">
+                                <div class="grid-line"></div>
+                                <div class="grid-line"></div>
+                                <div class="grid-line"></div>
+                                <div class="grid-line"></div>
+                                <svg viewBox="0 0 700 180" preserveAspectRatio="none"
+                                    aria-label="Monthly member growth chart">
+                                    <defs>
+                                        <linearGradient id="area2" x1="0" y1="0" x2="0" y2="1">
+                                            <stop offset="0%" stop-color="#2ECC71" stop-opacity=".28" />
+                                            <stop offset="100%" stop-color="#2ECC71" stop-opacity="0" />
+                                        </linearGradient>
+                                    </defs>
+                                    <path
+                                        d="M0 156 C90 148 105 128 185 130 S300 108 355 112 S470 65 530 72 S620 38 700 22 L700 180 L0 180Z"
+                                        fill="url(#area2)" />
+                                    <path
+                                        d="M0 156 C90 148 105 128 185 130 S300 108 355 112 S470 65 530 72 S620 38 700 22"
+                                        fill="none" stroke="#2ECC71" stroke-width="4" />
+                                </svg>
+                                <div class="x-labels">
+                                    <span>Jan</span><span>Feb</span><span>Mar</span><span>Apr</span><span>May</span><span>Jun</span>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="panel staff-actions">
+                        <div class="panel-title">
+                            <div>
+                                <h2>Action required</h2>
+                                <p>Items waiting for your review</p>
+                            </div>
+                        </div>
+                        <a href="management.html">
+                            <span class="action-count yellow">12</span>
+                            <span><strong>Membership applications</strong><small>5 new · 7 renewals</small></span>
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <path d="m9 18 6-6-6-6" />
+                            </svg>
+                        </a>
+                        <a href="payments.html">
+                            <span class="action-count red">8</span>
+                            <span><strong>Payment verifications</strong><small>RM1,272.00 pending</small></span>
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <path d="m9 18 6-6-6-6" />
+                            </svg>
+                        </a>
+                        <a href="management.html">
+                            <span class="action-count navy">3</span>
+                            <span><strong>Cancellation requests</strong><small>Awaiting decision</small></span>
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <path d="m9 18 6-6-6-6" />
+                            </svg>
+                        </a>
+                    </section>
+                </div>
+
+                <section class="panel">
+                    <div class="panel-title">
+                        <div>
+                            <h2>Recent registrations</h2>
+                            <p>Newest member applications</p>
+                        </div>
+                        <a href="management.html" class="text-link">View all applications</a>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Applicant</th>
+                                    <th>Email</th>
+                                    <th>Plan</th>
+                                    <th>Applied</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Nur Aina Razak</td>
+                                    <td>aina.razak@email.com</td>
+                                    <td>Standard</td>
+                                    <td>08 Jul 2025</td>
+                                    <td><span class="badge pending">Pending</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Jason Lim Wei Han</td>
+                                    <td>jason.lim@email.com</td>
+                                    <td>Annual</td>
+                                    <td>08 Jul 2025</td>
+                                    <td><span class="badge pending">Pending</span></td>
+                                </tr>
+                                <tr>
+                                    <td>S. Kavitha Devi</td>
+                                    <td>kavitha@email.com</td>
+                                    <td>Premium</td>
+                                    <td>07 Jul 2025</td>
+                                    <td><span class="badge approved">Approved</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Muhammad Iqbal</td>
+                                    <td>iqbal@email.com</td>
+                                    <td>Basic</td>
+                                    <td>07 Jul 2025</td>
+                                    <td><span class="badge pending">Pending</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        function toggleSidebar() {
+            document.getElementById("sidebar").classList.toggle("sidebar-open");
+            document.getElementById("sidebarScrim").classList.toggle("hidden");
+        }
+    </script>
+</body>
+
+</html>
