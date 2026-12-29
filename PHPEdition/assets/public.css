@@ -39,6 +39,7 @@ a {
   text-decoration: none;
 }
 
+/* ===== Public Top Navbar ===== */
 .site-header {
   position: sticky;
   top: 0;
@@ -139,6 +140,7 @@ a {
   color: var(--navy);
 }
 
+/* ===== Split-Screen Auth Pages (login.php & register.php) ===== */
 .auth-layout {
   min-height: calc(100vh - var(--nav-h));
   display: grid;
@@ -380,6 +382,7 @@ a {
   text-decoration: underline;
 }
 
+/* ===== Public Marketing Pages (index.php, about.php, plans.php) ===== */
 .page-bg {
   background: var(--bg);
 }
@@ -691,6 +694,7 @@ a {
   color: var(--green);
 }
 
+/* ===== Responsive ===== */
 @media (max-width: 960px) {
   .auth-layout {
     grid-template-columns: 1fr;

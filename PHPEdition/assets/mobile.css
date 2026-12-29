@@ -1,0 +1,29 @@
+.bottom-nav, .table-search { display: none; }
+
+@media screen and (max-width: 1023px) {
+  body { padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px)); }
+  .bottom-nav { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+    background: var(--navy); padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px)); }
+  .bottom-nav a { flex: 1; text-align: center; padding: 14px 2px; border-radius: 10px;
+    color: #fff; font-size: 12px; font-weight: 600; }
+  .bottom-nav a.active { background: var(--green); color: var(--navy); }
+  .btn, select, input:not([type=checkbox]):not([type=radio]), textarea { min-height: 46px; font-size: 16px; }
+  .btn:active, .bottom-nav a:active { transform: scale(.96); }
+}
+
+@media screen and (max-width: 700px) {
+  .portal-content { padding: 12px; }
+  .stats-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .stat-card { padding: 12px; }
+  .stat-card h3 { font-size: 20px; overflow-wrap: anywhere; }
+  .actions-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .actions-row .btn, .filter-bar .btn { flex: 1; width: 100%; }
+  .table-search { display: block; width: 100%; margin-bottom: 10px; padding: 10px 12px;
+    border: 1px solid var(--border); border-radius: 10px; }
+  table.cards, table.cards tbody, table.cards tr, table.cards td { display: block; width: 100%; min-width: 0; }
+  table.cards thead { display: none; }
+  table.cards tr { border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 10px; padding: 6px 12px; background: var(--surface); }
+  table.cards tr[hidden] { display: none; }
+  table.cards td { display: flex; justify-content: space-between; align-items: center; gap: 12px; text-align: right; border: 0; padding: 6px 0; white-space: normal; }
+  table.cards td[data-label]::before { content: attr(data-label); color: var(--muted); font-weight: 600; text-align: left; }
+}
