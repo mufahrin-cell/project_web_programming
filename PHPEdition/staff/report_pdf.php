@@ -78,7 +78,7 @@ if ($reportType === 'summary') {
         ['Rejected Payments Count (Period)', (string) (int) $paySummary['rejected_count']],
         ['Workouts Recorded (Period)', (string) $woTotal],
         ['Workouts Completed (Period)', (string) $woCompleted],
-        ['Workout Completion Rate (BR-09)', number_format($woRate, 1) . '% (' . $woCompleted . ' / ' . $woTotal . ')'],
+        ['Workout Completion Rate', number_format($woRate, 1) . '% (' . $woCompleted . ' / ' . $woTotal . ')'],
     ];
 } elseif ($reportType === 'memberships') {
     $reportTitle = 'ActiveFit Membership Report';
@@ -89,7 +89,7 @@ if ($reportType === 'summary') {
         $where[] = 'm.membership_status = ?';
         $params[] = $statusFilter;
     }
-    $where[] = '(m.expiry_date IS NULL OR m.expiry_date BETWEEN ? AND ?)';
+    $where[] = '(m.start_date IS NULL OR m.start_date BETWEEN ? AND ?)';
     $params[] = $from;
     $params[] = $to;
 
@@ -208,7 +208,7 @@ if ($reportType === 'summary') {
     $metaStats = [
         'Sessions Recorded' => (string) $totalWo,
         'Sessions Completed' => (string) $completed,
-        'Completion Rate (BR-09)' => number_format($rate, 1) . '% (' . $completed . ' / ' . $totalWo . ')',
+        'Completion Rate' => number_format($rate, 1) . '% (' . $completed . ' / ' . $totalWo . ')',
     ];
 }
 
