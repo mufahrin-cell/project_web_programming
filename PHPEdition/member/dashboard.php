@@ -168,10 +168,10 @@ require_once __DIR__ . '/../includes/header.php';
     </div>
 
     <div class="actions-row" style="margin-bottom: 14px;">
-      <a class="btn btn-primary btn-sm" href="<?= e(url('member/plans.php')) ?>">View Plans</a>
-      <a class="btn btn-secondary btn-sm" href="<?= e(url('member/apply.php')) ?>">Apply Plan</a>
-      <a class="btn btn-outline btn-sm" href="<?= e(url('member/payment.php')) ?>">Submit Payment</a>
-      <a class="btn btn-outline btn-sm" href="<?= e(url('member/requests.php')) ?>">Renewal / Cancel</a>
+      <a class="btn btn-primary btn-sm" href="plans.php">View Plans</a>
+      <a class="btn btn-secondary btn-sm" href="apply.php">Apply Plan</a>
+      <a class="btn btn-outline btn-sm" href="payment.php">Submit Payment</a>
+      <a class="btn btn-outline btn-sm" href="requests.php">Renewal / Cancel</a>
     </div>
 
     <?php if ($membership &&$membership['membership_status'] === 'pending'): ?>
