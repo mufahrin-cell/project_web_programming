@@ -226,13 +226,13 @@ require_once __DIR__ . '/../includes/header.php';
 <section class="panel">
   <div class="actions-row" style="margin-bottom: 16px;">
     <?php foreach (['members' => 'Members', 'memberships' => 'Memberships', 'payments' => 'Payments', 'fitness' => 'Fitness Records (Read-Only)'] as $key => $label): ?>
-      <a class="btn btn-sm <?= $tab === $key ? 'btn-primary' : 'btn-outline' ?>" href="<?= e(url('staff/search.php?tab=' . $key)) ?>">
+      <a class="btn btn-sm <?= $tab === $key ? 'btn-primary' : 'btn-outline' ?>" href="search.php?tab=<?= e($key) ?>">
         <?= e($label) ?>
       </a>
     <?php endforeach; ?>
   </div>
 
-  <form method="get" action="<?= e(url('staff/search.php')) ?>" data-date-range>
+  <form method="get" action="search.php" data-date-range>
     <input type="hidden" name="tab" value="<?= e($tab) ?>" />
     <div class="filter-bar">
       <div class="field">
@@ -290,7 +290,7 @@ require_once __DIR__ . '/../includes/header.php';
       <div class="field" style="justify-content: flex-end;">
         <div class="actions-row">
           <button type="submit" class="btn btn-primary">Filter</button>
-          <a class="btn btn-outline" href="<?= e(url('staff/search.php?tab=' . $tab)) ?>">Reset</a>
+          <a class="btn btn-outline" href="search.php?tab=<?= e($tab) ?>">Reset</a>
         </div>
       </div>
     </div>
@@ -337,7 +337,7 @@ require_once __DIR__ . '/../includes/header.php';
                 </td>
                 <td><?= e(format_date($r['latest_expiry'])) ?></td>
                 <td>
-                  <a class="btn btn-outline btn-sm" href="<?= e(url('staff/search.php?tab=fitness&member_id=' . (int) $r['user_id'])) ?>">
+                  <a class="btn btn-outline btn-sm" href="search.php?tab=fitness&amp;member_id=<?= (int) $r['user_id'] ?>">
                     <?= (int) $r['workout_count'] ?> WO / <?= (int) $r['record_count'] ?> WT
                   </a>
                 </td>
@@ -421,7 +421,7 @@ require_once __DIR__ . '/../includes/header.php';
                 <td><?= e($r['payment_method']) ?></td>
                 <td>
                   <?php if (find_payment_evidence((int) $r['payment_id']) !== null): ?>
-                    <a class="btn btn-outline btn-sm" href="<?= e(url('includes/evidence.php?payment_id=' . (int) $r['payment_id'])) ?>" target="_blank" rel="noopener">View</a>
+                    <a class="btn btn-outline btn-sm" href="../includes/evidence.php?payment_id=<?= (int) $r['payment_id'] ?>" target="_blank" rel="noopener">View</a>
                   <?php else: ?>
                     <span class="text-muted">None</span>
                   <?php endif; ?>
@@ -436,96 +436,55 @@ require_once __DIR__ . '/../includes/header.php';
   </section>
 
 <?php elseif ($tab === 'fitness'): ?>
-  <section class="stats-grid">
+  <section class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
     <article class="stat-card">
       <p>Workout Sessions Shown</p>
       <h3><?= $fitnessTotal ?></h3>
-      <small>Read-only view (BR-08)</small>
     </article>
     <article class="stat-card">
       <p>Completed Sessions</p>
       <h3><?= $fitnessCompleted ?></h3>
-      <small>Filtered results</small>
     </article>
     <article class="stat-card">
-      <p>Completion Rate (BR-09)</p>
+      <p>Completion Rate</p>
       <h3><?= e(number_format($fitnessRate, 1)) ?>%</h3>
       <small><?= $fitnessCompleted ?> / <?= $fitnessTotal ?> sessions</small>
     </article>
-    <article class="stat-card">
-      <p>Weight Records Shown</p>
-      <h3><?= count($fitnessWeights) ?></h3>
-      <small>Read-only history</small>
-    </article>
   </section>
 
-  <div class="grid-2">
-    <section class="panel">
-      <div class="panel-header">
-        <div><h2>Workouts (Read-Only)</h2></div>
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Date</th>
-              <th>Member</th>
-              <th>Type</th>
-              <th>Duration</th>
-              <th>Status</th>
-            </tr>
-          </thead>
-          <tbody>
-            <?php if (empty($fitnessWorkouts)): ?>
-              <tr><td colspan="5" class="empty-cell">No workouts matched your filters.</td></tr>
-            <?php else: ?>
-              <?php foreach ($fitnessWorkouts as $fw): ?>
-                <tr>
-                  <td><?= e(format_date($fw['workout_date'])) ?></td>
-                  <td><?= e($fw['full_name']) ?></td>
-                  <td><?= e($fw['workout_type']) ?></td>
-                  <td><?= (int) $fw['duration'] ?> min</td>
-                  <td><span class="badge <?= e(badge_class($fw['completion_status'])) ?>"><?= e($fw['completion_status']) ?></span></td>
-                </tr>
-              <?php endforeach; ?>
-            <?php endif; ?>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <section class="panel">
-      <div class="panel-header">
-        <div><h2>Body-Weight Records (Read-Only)</h2></div>
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Date</th>
-              <th>Member</th>
-              <th>Weight</th>
-              <th>Notes</th>
-            </tr>
-          </thead>
-          <tbody>
-            <?php if (empty($fitnessWeights)): ?>
-              <tr><td colspan="4" class="empty-cell">No weight records matched your filters.</td></tr>
-            <?php else: ?>
-              <?php foreach ($fitnessWeights as $wt): ?>
-                <tr>
-                  <td><?= e(format_date($wt['record_date'])) ?></td>
-                  <td><?= e($wt['full_name']) ?></td>
-                  <td><strong><?= e(number_format((float) $wt['body_weight'], 2)) ?> kg</strong></td>
-                  <td><?= e($wt['notes'] ?? '-') ?></td>
-                </tr>
-              <?php endforeach; ?>
-            <?php endif; ?>
-          </tbody>
-        </table>
-      </div>
-    </section>
-  </div>
+  <section class="panel">
+    <div class="panel-header">
+      <div><h2>Workouts (Read-Only)</h2></div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Member</th>
+            <th>Type</th>
+            <th>Duration</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <?php if (empty($fitnessWorkouts)): ?>
+            <tr><td colspan="5" class="empty-cell">No workouts matched your filters.</td></tr>
+          <?php else: ?>
+            <?php foreach ($fitnessWorkouts as $fw): ?>
+              <tr>
+                <td><?= e(format_date($fw['workout_date'])) ?></td>
+                <td><?= e($fw['full_name']) ?></td>
+                <td><?= e($fw['workout_type']) ?></td>
+                <td><?= (int) $fw['duration'] ?> min</td>
+                <td><span class="badge <?= e(badge_class($fw['completion_status'])) ?>"><?= e($fw['completion_status']) ?></span></td>
+              </tr>
+            <?php endforeach; ?>
+          <?php endif; ?>
+        </tbody>
+      </table>
+    </div>
+  </section>
 <?php endif; ?>
 
 <?php require_once __DIR__ . '/../includes/footer.php'; ?>
