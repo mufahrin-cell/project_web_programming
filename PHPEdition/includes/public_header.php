@@ -39,7 +39,7 @@ $dashUrl = ($isLoggedIn && $_SESSION['role'] === 'staff')
       <nav class="nav-links" id="publicNavLinks" aria-label="Primary navigation">
         <a href="<?= e(url('index.php')) ?>" class="<?= $publicActiveNav === 'home' ? 'is-active' : '' ?>">Home</a>
         <a href="<?= e(url('about.php')) ?>" class="<?= $publicActiveNav === 'about' ? 'is-active' : '' ?>">About Us</a>
-        <a href="<?= e(url('plans.php')) ?>" class="<?= $publicActiveNav === 'plans' ? 'is-active' : '' ?>">Membership Plans</a>
+        <a href="<?= e(url('subscriptionplan.php')) ?>" class="<?= $publicActiveNav === 'plans' ? 'is-active' : '' ?>">Membership Plans</a>
 
         <?php if ($isLoggedIn): ?>
           <a href="<?= e(url($dashUrl)) ?>" class="nav-btn">Dashboard</a>
