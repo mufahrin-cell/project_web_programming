@@ -4,7 +4,7 @@ CREATE DATABASE IF NOT EXISTS activefit
 
 USE activefit;
 
--- users
+-- Table 3.2.1: users
 CREATE TABLE IF NOT EXISTS users (
   user_id INT UNSIGNED NOT NULL AUTO_INCREMENT,
   full_name VARCHAR(100) NOT NULL,
@@ -16,7 +16,7 @@ CREATE TABLE IF NOT EXISTS users (
   UNIQUE KEY uq_users_email (email)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- plans
+-- Table 3.2.2: plans
 CREATE TABLE IF NOT EXISTS plans (
   plan_id INT UNSIGNED NOT NULL AUTO_INCREMENT,
   plan_name VARCHAR(100) NOT NULL,
@@ -29,7 +29,7 @@ CREATE TABLE IF NOT EXISTS plans (
   CONSTRAINT chk_plans_price CHECK (price >= 0)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- membership
+-- Table 3.2.3: membership
 CREATE TABLE IF NOT EXISTS membership (
   membership_id INT UNSIGNED NOT NULL AUTO_INCREMENT,
   start_date DATE NULL DEFAULT NULL,
@@ -49,7 +49,7 @@ CREATE TABLE IF NOT EXISTS membership (
     REFERENCES plans (plan_id) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
---payment
+-- Table 3.2.4: payment
 CREATE TABLE IF NOT EXISTS payment (
   payment_id INT UNSIGNED NOT NULL AUTO_INCREMENT,
   amount DECIMAL(8,2) NOT NULL,
@@ -64,7 +64,7 @@ CREATE TABLE IF NOT EXISTS payment (
     REFERENCES membership (membership_id) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
---  request
+-- Table 3.2.5: request
 -- Parentheses around CURDATE() work in both MySQL 8.0.13+ and MariaDB 10.2+
 CREATE TABLE IF NOT EXISTS request (
   request_id INT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -82,7 +82,7 @@ CREATE TABLE IF NOT EXISTS request (
     REFERENCES plans (plan_id) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- workout
+-- Table 3.2.6: workout
 CREATE TABLE IF NOT EXISTS workout (
   workout_id INT UNSIGNED NOT NULL AUTO_INCREMENT,
   workout_date DATE NOT NULL,
@@ -98,7 +98,7 @@ CREATE TABLE IF NOT EXISTS workout (
     REFERENCES users (user_id) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- record
+-- Table 3.2.7: record
 CREATE TABLE IF NOT EXISTS record (
   record_id INT UNSIGNED NOT NULL AUTO_INCREMENT,
   record_date DATE NOT NULL,
@@ -112,7 +112,21 @@ CREATE TABLE IF NOT EXISTS record (
     REFERENCES users (user_id) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- membership plans
+-- Table: bmi_record
+CREATE TABLE IF NOT EXISTS bmi_record (
+  bmi_id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  record_date DATE NOT NULL,
+  height_cm DECIMAL(5,1) NOT NULL,
+  weight_kg DECIMAL(5,2) NOT NULL,
+  bmi DECIMAL(6,2) NOT NULL,
+  user_id INT UNSIGNED NOT NULL,
+  PRIMARY KEY (bmi_id),
+  KEY idx_bmi_user (user_id),
+  CONSTRAINT fk_bmi_user FOREIGN KEY (user_id)
+    REFERENCES users (user_id) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci; 
+
+-- Default membership plans
 INSERT IGNORE INTO plans (plan_name, duration_months, price, status) VALUES
   ('Basic Monthly', 1, 59.00, 'active'),
   ('Standard 3-Month', 3, 159.00, 'active'),
