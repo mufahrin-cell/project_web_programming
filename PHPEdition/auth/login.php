@@ -60,9 +60,7 @@ require_once __DIR__ . '/../includes/public_header.php';
   <div class="auth-layout">
     <aside class="auth-aside">
       <p class="aside-eyebrow">WELCOME TO ACTIVEFIT SYSTEM</p>
-      <h1>AZ FIT GYM</h1>
-      <p class="aside-desc">Please login to your account.
-      </p>
+      <h1>Please login to your account.</h1>
     </aside>
 
     <main class="auth-panel">
