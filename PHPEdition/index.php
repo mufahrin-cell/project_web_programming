@@ -33,10 +33,10 @@ require_once __DIR__ . '/includes/public_header.php';
   <section class="hero">
     <div class="container">
       <div class="hero-inner">
-        <p class="aside-eyebrow">WELCOME TO ACTIVEFIT</p>
+        <p class="aside-eyebrow">WELCOME TO ACTIVEFIT SYSTEM</p>
         <h1>Stronger habits start with one smart platform.</h1>
         <p class="hero-copy">
-          Apply for gym membership plans, submit payment details for verification, log body-weight check-ins, and track every workout session in one place.
+          Apply to join us today and unleash your full potential with our ActiveFit Gym Management & Health Tracking System.
         </p>
         <div class="hero-actions">
           <?php if ($isMember): ?>
@@ -58,38 +58,35 @@ require_once __DIR__ . '/includes/public_header.php';
     <div class="container">
       <div class="section-head">
         <h2>Everything you need to stay consistent</h2>
-        <p>Built for both members managing their fitness journey and gym staff running day-to-day operations.</p>
+        <p>Built for both members managing their fitness journey and gym staff management operations.</p>
       </div>
 
-      <div class="feature-grid">
-        <article class="info-card">
-          <div class="info-icon" aria-hidden="true">
+      <div class="feature-grid" style="display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 16px;">
+        <article class="info-card" style="display: inline-flex; align-items: center; gap: 12px; width: fit-content; min-height: 0; padding: 14px 20px;">
+          <div class="info-icon" aria-hidden="true" style="margin: 0; flex-shrink: 0;">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <rect x="2" y="5" width="20" height="14" rx="2" /><path d="M2 10h20" />
             </svg>
           </div>
-          <h3>Easy Membership &amp; Payments</h3>
-          <p>Choose an active plan, submit payment details with optional receipts, and track staff approval in real time.</p>
+          <h3 style="margin: 0; font-size: 1rem; line-height: 1.3;">Easy Membership &amp; Payments</h3>
         </article>
 
-        <article class="info-card">
-          <div class="info-icon" aria-hidden="true">
+        <article class="info-card" style="display: inline-flex; align-items: center; gap: 12px; width: fit-content; min-height: 0; padding: 14px 20px;">
+          <div class="info-icon" aria-hidden="true" style="margin: 0; flex-shrink: 0;">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M3 3v18h18" /><path d="m7 14 4-4 4 3 5-6" />
             </svg>
           </div>
-          <h3>Body-Weight &amp; Workout Tracking</h3>
-          <p>Record weigh-ins and log planned, completed, or missed workouts with automatic completion-rate charts.</p>
+          <h3 style="margin: 0; font-size: 1rem; line-height: 1.3;">Body-Weight &amp; Workout Tracking</h3>
         </article>
 
-        <article class="info-card">
-          <div class="info-icon" aria-hidden="true">
+        <article class="info-card" style="display: inline-flex; align-items: center; gap: 12px; width: fit-content; min-height: 0; padding: 14px 20px;">
+          <div class="info-icon" aria-hidden="true" style="margin: 0; flex-shrink: 0;">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" />
             </svg>
           </div>
-          <h3>Role-Based Staff Control</h3>
-          <p>Dedicated staff tools for plan management, renewal and cancellation reviews, search, and PDF reporting.</p>
+          <h3 style="margin: 0; font-size: 1rem; line-height: 1.3;">Role-Based Staff Control</h3>
         </article>
       </div>
     </div>
@@ -99,7 +96,7 @@ require_once __DIR__ . '/includes/public_header.php';
     <div class="container">
       <div class="section-head">
         <h2>Active Membership Plans</h2>
-        <p>Live pricing pulled directly from ActiveFit — no hidden charges.</p>
+        <p>Join us today with flexible price options!</p>
       </div>
 
       <div class="plans-grid">
