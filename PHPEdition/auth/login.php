@@ -59,9 +59,10 @@ require_once __DIR__ . '/../includes/public_header.php';
 
   <div class="auth-layout">
     <aside class="auth-aside">
-      <p class="aside-eyebrow">WELCOME TO ACTIVEFIT</p>
-      <h1>Keep showing up for yourself.</h1>
-      <p class="aside-desc">Access your membership and fitness progress in one place.</p>
+      <p class="aside-eyebrow">WELCOME TO ACTIVEFIT SYSTEM</p>
+      <h1>AZ FIT GYM</h1>
+      <p class="aside-desc">Please login to your account.
+      </p>
     </aside>
 
     <main class="auth-panel">
