@@ -70,16 +70,16 @@ require_once __DIR__ . '/../includes/public_header.php';
 
   <div class="auth-layout">
     <aside class="auth-aside">
-      <p class="aside-eyebrow">JOIN ACTIVEFIT</p>
-      <h1>Start building a stronger routine today.</h1>
-      <p class="aside-desc">Create your member account to apply for plans, submit payments, and track every workout and weigh-in.</p>
+      <p class="aside-eyebrow">WELCOME TO ACTIVEFIT SYSTEM</p>
+      <h1>AZ FIT GYM.</h1>
+      <p class="aside-desc">Create your account to join.</p>
     </aside>
 
     <main class="auth-panel">
       <div class="auth-form-box">
         <p class="auth-eyebrow">MEMBER REGISTRATION</p>
         <h2>Create your account</h2>
-        <p class="auth-subtitle">Sign up to join ActiveFit in under a minute.</p>
+        <p class="auth-subtitle">Sign up to join ActiveFit</p>
 
         <?php if (!empty($errors)): ?>
           <div class="alert alert-error" role="alert">
