@@ -120,31 +120,24 @@ require_once __DIR__ . '/../includes/header.php';
   <article class="stat-card">
     <p>Total Recorded</p>
     <h3><?= $totalCount ?></h3>
-    <small>All sessions</small>
   </article>
   <article class="stat-card">
     <p>Completed</p>
     <h3><?= $counts['completed'] ?></h3>
-    <small>Rate: <?= e(number_format($overallRate, 1)) ?>% (<?= $counts['completed'] ?> / <?= $totalCount ?>)</small>
   </article>
   <article class="stat-card">
     <p>Planned</p>
     <h3><?= $counts['planned'] ?></h3>
-    <small>Upcoming or pending</small>
   </article>
   <article class="stat-card">
     <p>Missed</p>
     <h3><?= $counts['missed'] ?></h3>
-    <small>Counted in denominator (BR-09)</small>
   </article>
 </section>
 
 <section class="panel">
   <div class="panel-header">
-    <div>
-      <h2>Log a Workout Session</h2>
-      <p>Members record workouts only for themselves (BR-08).</p>
-    </div>
+    <h2>Log a Workout Session</h2>
   </div>
 
   <form class="form-stack" method="post" action="<?= e(url('member/workout.php')) ?>">
@@ -185,7 +178,7 @@ require_once __DIR__ . '/../includes/header.php';
 
     <div class="field">
       <label for="description">Description / Exercises (optional)</label>
-      <textarea id="description" name="description" placeholder="e.g. Upper body push — bench press, shoulder press, triceps"><?= e($description) ?></textarea>
+      <textarea id="description" name="description" placeholder="example : upper body push exercises"><?= e($description) ?></textarea>
     </div>
 
     <div class="actions-row">
@@ -197,10 +190,7 @@ require_once __DIR__ . '/../includes/header.php';
 
 <section class="panel">
   <div class="panel-header">
-    <div>
-      <h2>Workout History</h2>
-      <p>Update session status between planned, completed, and missed.</p>
-    </div>
+    <h2>Workout History</h2>
   </div>
   <div class="table-wrap">
     <table>
