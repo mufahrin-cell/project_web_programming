@@ -7,12 +7,18 @@ if (session_status() === PHP_SESSION_NONE) {
 }
 
 $activePlans = $pdo->query(
-    "SELECT plan_id, plan_name, duration_months, price
+    "SELECT plan_id, plan_name, duration_months, price, description
      FROM plans
      WHERE status = 'active'
      ORDER BY price ASC, duration_months ASC
      LIMIT 4"
 )->fetchAll();
+
+$defaultPerks = [
+    'Full gym floor access',
+    'Workout & body-weight tracker',
+    'Online renewal & payment history',
+];
 
 $isMember = !empty($_SESSION['user_id']) && ($_SESSION['role'] ?? '') === 'member';
 $isStaff = !empty($_SESSION['user_id']) && ($_SESSION['role'] ?? '') === 'staff';
@@ -22,8 +28,7 @@ $publicActiveNav = 'home';
 $publicBodyClass = 'page-bg';
 require_once __DIR__ . '/includes/public_header.php';
 ?>
-<link rel="stylesheet" href="<?= e(url('assets/public.css')) ?>" />
-
+<link rel="stylesheet" href="assets/public.css" />
 
   <section class="hero">
     <div class="container">
@@ -35,14 +40,14 @@ require_once __DIR__ . '/includes/public_header.php';
         </p>
         <div class="hero-actions">
           <?php if ($isMember): ?>
-            <a class="btn-pub btn-pub-primary" href="<?= e(url('member/dashboard.php')) ?>">Go to Member Dashboard</a>
-            <a class="btn-pub btn-pub-ghost" href="<?= e(url('member/plans.php')) ?>">Apply a Plan</a>
+            <a class="btn-pub btn-pub-primary" href="member/dashboard.php">Go to Member Dashboard</a>
+            <a class="btn-pub btn-pub-ghost" href="member/plans.php">Apply a Plan</a>
           <?php elseif ($isStaff): ?>
-            <a class="btn-pub btn-pub-primary" href="<?= e(url('staff/dashboard.php')) ?>">Go to Staff Dashboard</a>
-            <a class="btn-pub btn-pub-ghost" href="<?= e(url('staff/payments.php')) ?>">Verify Payments</a>
+            <a class="btn-pub btn-pub-primary" href="staff/dashboard.php">Go to Staff Dashboard</a>
+            <a class="btn-pub btn-pub-ghost" href="staff/payments.php">Verify Payments</a>
           <?php else: ?>
-            <a class="btn-pub btn-pub-primary" href="<?= e(url('auth/register.php')) ?>">Join ActiveFit</a>
-            <a class="btn-pub btn-pub-ghost" href="<?= e(url('plans.php')) ?>">View Membership Plans</a>
+            <a class="btn-pub btn-pub-primary" href="auth/register.php">Join ActiveFit</a>
+            <a class="btn-pub btn-pub-ghost" href="subscriptionplan.php">View Membership Plans</a>
           <?php endif; ?>
         </div>
       </div>
@@ -105,6 +110,22 @@ require_once __DIR__ . '/includes/public_header.php';
           </div>
         <?php else: ?>
           <?php foreach ($activePlans as $idx => $plan): ?>
+            <?php
+              $rawDesc = trim((string) ($plan['description'] ?? ''));
+              $perks = [];
+              if ($rawDesc !== '') {
+                  $lines = explode("\n", str_replace(["\r\n", "\r"], "\n", $rawDesc));
+                  foreach ($lines as $line) {
+                      $line = trim($line);
+                      if ($line !== '') {
+                          $perks[] = $line;
+                      }
+                  }
+              }
+              if (empty($perks)) {
+                  $perks = $defaultPerks;
+              }
+            ?>
             <article class="plan-card <?= $idx === 1 ? 'is-featured' : '' ?>">
               <h3><?= e($plan['plan_name']) ?></h3>
               <div class="plan-price"><?= e(format_rm($plan['price'])) ?></div>
@@ -113,16 +134,16 @@ require_once __DIR__ . '/includes/public_header.php';
                 &bull; approx. <?= e(format_rm((float) $plan['price'] / max(1, (int) $plan['duration_months']))) ?>/mo
               </p>
               <ul class="plan-perks">
-                <li>Full gym floor access</li>
-                <li>Workout &amp; body-weight tracker</li>
-                <li>Online renewal &amp; payment history</li>
+                <?php foreach ($perks as $perk): ?>
+                  <li><?= e($perk) ?></li>
+                <?php endforeach; ?>
               </ul>
               <?php if ($isMember): ?>
-                <a class="btn-pub btn-pub-primary" href="<?= e(url('member/apply.php?plan_id=' . (int) $plan['plan_id'])) ?>">Apply Now</a>
+                <a class="btn-pub btn-pub-primary" href="member/apply.php?plan_id=<?= (int) $plan['plan_id'] ?>">Apply Now</a>
               <?php elseif ($isStaff): ?>
-                <a class="btn-pub btn-pub-navy" href="<?= e(url('staff/plans.php?edit_id=' . (int) $plan['plan_id'])) ?>">Manage Plan</a>
+                <a class="btn-pub btn-pub-navy" href="staff/plans.php?edit_id=<?= (int) $plan['plan_id'] ?>">Manage Plan</a>
               <?php else: ?>
-                <a class="btn-pub btn-pub-primary" href="<?= e(url('auth/register.php')) ?>">Get Started</a>
+                <a class="btn-pub btn-pub-primary" href="auth/register.php">Get Started</a>
               <?php endif; ?>
             </article>
           <?php endforeach; ?>
@@ -136,8 +157,8 @@ require_once __DIR__ . '/includes/public_header.php';
       <h2>Ready to track your progress?</h2>
       <p>Create your account today or sign in to continue your current training plan.</p>
       <div class="hero-actions" style="justify-content:center;">
-        <a class="btn-pub btn-pub-primary" href="<?= e(url('auth/register.php')) ?>">Register Now</a>
-        <a class="btn-pub btn-pub-ghost" href="<?= e(url('auth/login.php')) ?>">Login</a>
+        <a class="btn-pub btn-pub-primary" href="auth/register.php">Register Now</a>
+        <a class="btn-pub btn-pub-ghost" href="auth/login.php">Login</a>
       </div>
     </div>
   </section>
@@ -146,10 +167,10 @@ require_once __DIR__ . '/includes/public_header.php';
     <div class="container footer-inner">
       <span>&copy; <?= date('Y') ?> ActiveFit Gym Management &amp; Health Tracking System.</span>
       <div class="footer-links">
-        <a href="<?= e(url('index.php')) ?>">Home</a>
-        <a href="<?= e(url('about.php')) ?>">About Us</a>
-        <a href="<?= e(url('plans.php')) ?>">Plans</a>
-        <a href="<?= e(url('auth/login.php')) ?>">Login</a>
+        <a href="index.php">Home</a>
+        <a href="about.php">About Us</a>
+        <a href="subscriptionplan.php">Plans</a>
+        <a href="auth/login.php">Login</a>
       </div>
     </div>
   </footer>
