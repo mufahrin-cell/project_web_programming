@@ -107,7 +107,6 @@ require_once __DIR__ . '/../includes/header.php';
     <div class="panel-header">
       <div>
         <h2>Pending Payments Queue</h2>
-        <p><?= $pendingPayments ?> awaiting staff verification (BR-04, BR-11).</p>
       </div>
       <a class="btn btn-primary btn-sm" href="<?= e(url('staff/payments.php')) ?>">Review All</a>
     </div>
@@ -145,8 +144,7 @@ require_once __DIR__ . '/../includes/header.php';
   <section class="panel">
     <div class="panel-header">
       <div>
-        <h2>Pending Requests Queue</h2>
-        <p><?= $pendingRequests ?> renewal / cancellation request<?= $pendingRequests === 1 ? '' : 's' ?>.</p>
+        <h2>Pending Requests Queue</h2> 
       </div>
       <a class="btn btn-primary btn-sm" href="<?= e(url('staff/requests.php')) ?>">Review All</a>
     </div>
@@ -186,7 +184,6 @@ require_once __DIR__ . '/../includes/header.php';
   <div class="panel-header">
     <div>
       <h2>Memberships Expiring Within 7 Days</h2>
-      <p>Follow up or update status once past expiry date.</p>
     </div>
     <div class="actions-row">
       <a class="btn btn-outline btn-sm" href="<?= e(url('staff/search.php?tab=memberships&status=active')) ?>">Search Memberships</a>
