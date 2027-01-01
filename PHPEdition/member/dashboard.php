@@ -150,9 +150,6 @@ require_once __DIR__ . '/../includes/header.php';
     </div>
 
     <h3><?= e(number_format($completionRate, 1)) ?>%</h3>
-    <p class="text-muted">
-      <?= $completedSessions ?> / <?= $totalSessions ?> sessions completed
-      (Planned: <?= (int) $woStats['planned_sessions'] ?>, Missed: <?= (int) $woStats['missed_sessions'] ?>)
     </p>
     <div class="progress-track">
       <div class="progress-fill" style="width: <?= min(100, max(0, $completionRate)) ?>%;"></div>
@@ -200,10 +197,7 @@ require_once __DIR__ . '/../includes/header.php';
 
 <section class="panel">
   <div class="panel-header">
-    <div>
-      <h2>Recent Workouts</h2>
-      <p>Your latest 5 recorded sessions.</p>
-    </div>
+    <h2>Recent Workouts</h2>
     <a class="btn btn-outline btn-sm" href="workout.php">View All Workouts</a>
   </div>
   <div class="table-wrap">
