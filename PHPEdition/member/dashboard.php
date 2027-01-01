@@ -4,10 +4,10 @@ require_once __DIR__ . '/../includes/auth_check.php';
 
 require_role('member');
 $user = current_user($pdo);
-$userId = (int)$user['user_id'];
+$userId = (int) $user['user_id'];
 
 // Active membership first, otherwise most recent record
-$memStmt =$pdo->prepare(
+$memStmt = $pdo->prepare(
     "SELECT m.membership_id, m.start_date, m.expiry_date, m.membership_status,
             p.plan_name, p.duration_months, p.price
      FROM membership m
@@ -16,11 +16,11 @@ $memStmt =$pdo->prepare(
      ORDER BY (m.membership_status = 'active') DESC, m.membership_id DESC
      LIMIT 1"
 );
-$memStmt->execute(['uid' =>$userId]);
-$membership =$memStmt->fetch() ?: null;
+$memStmt->execute(['uid' => $userId]);
+$membership = $memStmt->fetch() ?: null;
 
 // Latest payment
-$payStmt =$pdo->prepare(
+$payStmt = $pdo->prepare(
     'SELECT py.payment_id, py.amount, py.payment_date, py.payment_method, py.verification_status,
             p.plan_name
      FROM payment py
@@ -30,30 +30,31 @@ $payStmt =$pdo->prepare(
      ORDER BY py.payment_id DESC
      LIMIT 1'
 );
-$payStmt->execute(['uid' =>$userId]);
-$latestPayment =$payStmt->fetch() ?: null;
+$payStmt->execute(['uid' => $userId]);
+$latestPayment = $payStmt->fetch() ?: null;
 
 // Pending requests count
-$reqStmt =$pdo->prepare(
+$reqStmt = $pdo->prepare(
     "SELECT COUNT(*) FROM request WHERE user_id = :uid AND request_status = 'pending'"
 );
-$reqStmt->execute(['uid' =>$userId]);
-$pendingRequests = (int)$reqStmt->fetchColumn();
+$reqStmt->execute(['uid' => $userId]);
+$pendingRequests = (int) $reqStmt->fetchColumn();
 
 // Latest body weight
-$wtStmt =$pdo->prepare(
+$wtStmt = $pdo->prepare(
     'SELECT body_weight, record_date
      FROM record
      WHERE user_id = :uid
      ORDER BY record_date DESC, record_id DESC
      LIMIT 1'
 );
-$wtStmt->execute(['uid' =>$userId]);
-$latestWeight =$wtStmt->fetch() ?: null;
+$wtStmt->execute(['uid' => $userId]);
+$latestWeight = $wtStmt->fetch() ?: null;
 
 // Current-month workout completion stats (BR-09)
-$monthStart = date('Y-m-01');$monthEnd = date('Y-m-t');
-$woStatStmt =$pdo->prepare(
+$monthStart = date('Y-m-01');
+$monthEnd = date('Y-m-t');
+$woStatStmt = $pdo->prepare(
     "SELECT COUNT(*) AS total_sessions,
             COALESCE(SUM(completion_status = 'completed'), 0) AS completed_sessions,
             COALESCE(SUM(completion_status = 'planned'), 0) AS planned_sessions,
@@ -67,28 +68,35 @@ $woStatStmt->execute([
     'start_date' => $monthStart,
     'end_date' => $monthEnd,
 ]);
-$woStats = $woStatStmt->fetch();$totalSessions = (int) $woStats['total_sessions'];$completedSessions = (int) $woStats['completed_sessions'];$completionRate = calculate_completion_rate($completedSessions,$totalSessions);
+$woStats = $woStatStmt->fetch();
+$totalSessions = (int) $woStats['total_sessions'];
+$completedSessions = (int) $woStats['completed_sessions'];
+$completionRate = calculate_completion_rate($completedSessions, $totalSessions);
 
 // Recent 5 workouts
-$recentWoStmt =$pdo->prepare(
+$recentWoStmt = $pdo->prepare(
     'SELECT workout_id, workout_date, workout_type, duration, completion_status
      FROM workout
      WHERE user_id = :uid
      ORDER BY workout_date DESC, workout_id DESC
      LIMIT 5'
 );
-$recentWoStmt->execute(['uid' =>$userId]);
-$recentWorkouts =$recentWoStmt->fetchAll();
+$recentWoStmt->execute(['uid' => $userId]);
+$recentWorkouts = $recentWoStmt->fetchAll();
 
 $daysLeftText = 'No active expiry';
 if ($membership && $membership['membership_status'] === 'active' && !empty($membership['expiry_date'])) {
-    $todayTs = strtotime(date('Y-m-d'));$expiryTs = strtotime($membership['expiry_date']);$daysLeft = (int) floor(($expiryTs -$todayTs) / 86400);
-    $daysLeftText =$daysLeft >= 0
+    $todayTs = strtotime(date('Y-m-d'));
+    $expiryTs = strtotime($membership['expiry_date']);
+    $daysLeft = (int) floor(($expiryTs - $todayTs) / 86400);
+    $daysLeftText = $daysLeft >= 0
         ? $daysLeft . ' day' . ($daysLeft === 1 ? '' : 's') . ' left'
         : 'Past expiry date';
 }
 
-$pageTitle = 'Member Dashboard';$pageSubtitle = 'Welcome back, ' . $user['full_name'] . ' — overview of your membership and fitness.';$activeNav = 'dashboard';
+$pageTitle = 'Member Dashboard';
+$pageSubtitle = 'Welcome back, ' . $user['full_name'] . ' — overview of your membership and fitness.';
+$activeNav = 'dashboard';
 require_once __DIR__ . '/../includes/header.php';
 ?>
 
@@ -100,7 +108,7 @@ require_once __DIR__ . '/../includes/header.php';
       <?php if ($membership): ?>
         <span class="badge <?= e(badge_class($membership['membership_status'])) ?>"><?= e($membership['membership_status']) ?></span>
       <?php else: ?>
-        <a href="<?= e(url('member/plans.php')) ?>">Browse plans</a>
+        <a href="plans.php">Browse plans</a>
       <?php endif; ?>
     </small>
   </article>
@@ -138,21 +146,21 @@ require_once __DIR__ . '/../includes/header.php';
         <h2>Monthly Workout Completion</h2>
         <p><?= e(date('F Y')) ?> (completed / all sessions recorded)</p>
       </div>
-      <a class="btn btn-outline btn-sm" href="<?= e(url('member/progress.php')) ?>">Full Progress</a>
+      <a class="btn btn-outline btn-sm" href="progress.php">Full Progress</a>
     </div>
 
     <h3><?= e(number_format($completionRate, 1)) ?>%</h3>
     <p class="text-muted">
       <?= $completedSessions ?> / <?= $totalSessions ?> sessions completed
-      (Planned: <?= (int) $woStats['planned_sessions'] ?>, Missed: <?= (int)$woStats['missed_sessions'] ?>)
+      (Planned: <?= (int) $woStats['planned_sessions'] ?>, Missed: <?= (int) $woStats['missed_sessions'] ?>)
     </p>
     <div class="progress-track">
       <div class="progress-fill" style="width: <?= min(100, max(0, $completionRate)) ?>%;"></div>
     </div>
 
     <div class="actions-row" style="margin-top: 14px;">
-      <a class="btn btn-primary btn-sm" href="<?= e(url('member/workout.php')) ?>">Log Workout</a>
-      <a class="btn btn-outline btn-sm" href="<?= e(url('member/weight.php')) ?>">Record Weight</a>
+      <a class="btn btn-primary btn-sm" href="workout.php">Log Workout</a>
+      <a class="btn btn-outline btn-sm" href="weight.php">Record Weight</a>
     </div>
   </section>
 
@@ -160,7 +168,6 @@ require_once __DIR__ . '/../includes/header.php';
     <div class="panel-header">
       <div>
         <h2>Membership Actions</h2>
-        <p>Quick links for your subscription and requests.</p>
       </div>
       <?php if ($pendingRequests > 0): ?>
         <span class="badge badge-warning"><?= $pendingRequests ?> pending request<?= $pendingRequests > 1 ? 's' : '' ?></span>
@@ -174,16 +181,16 @@ require_once __DIR__ . '/../includes/header.php';
       <a class="btn btn-outline btn-sm" href="requests.php">Renewal / Cancel</a>
     </div>
 
-    <?php if ($membership &&$membership['membership_status'] === 'pending'): ?>
+    <?php if ($membership && $membership['membership_status'] === 'pending'): ?>
       <div class="flash flash-error" style="margin-bottom: 0;">
         Your application (#<?= (int) $membership['membership_id'] ?>) is pending staff verification.
-        Submit payment details on the <a href="<?= e(url('member/payment.php')) ?>">Payments page</a> if you haven't yet.
+        Submit payment details on the <a href="payment.php">Payments page</a> if you haven't yet.
       </div>
-    <?php elseif ($membership &&$membership['membership_status'] === 'active'): ?>
+    <?php elseif ($membership && $membership['membership_status'] === 'active'): ?>
       <p class="text-muted">
         Active since <strong><?= e(format_date($membership['start_date'])) ?></strong> until
         <strong><?= e(format_date($membership['expiry_date'])) ?></strong>
-        (<?= (int) $membership['duration_months'] ?> month<?= (int)$membership['duration_months'] > 1 ? 's' : '' ?> plan).
+        (<?= (int) $membership['duration_months'] ?> month<?= (int) $membership['duration_months'] > 1 ? 's' : '' ?> plan).
       </p>
     <?php else: ?>
       <p class="text-muted">Apply for an active plan to start your membership and submit payment for staff review.</p>
@@ -197,7 +204,7 @@ require_once __DIR__ . '/../includes/header.php';
       <h2>Recent Workouts</h2>
       <p>Your latest 5 recorded sessions.</p>
     </div>
-    <a class="btn btn-outline btn-sm" href="<?= e(url('member/workout.php')) ?>">View All Workouts</a>
+    <a class="btn btn-outline btn-sm" href="workout.php">View All Workouts</a>
   </div>
   <div class="table-wrap">
     <table>
@@ -212,10 +219,10 @@ require_once __DIR__ . '/../includes/header.php';
       <tbody>
         <?php if (empty($recentWorkouts)): ?>
           <tr>
-            <td colspan="4" class="empty-cell">No workouts logged yet. <a href="<?= e(url('member/workout.php')) ?>">Record your first session</a>.</td>
+            <td colspan="4" class="empty-cell">No workouts logged yet. <a href="workout.php">Record your first session</a>.</td>
           </tr>
         <?php else: ?>
-          <?php foreach ($recentWorkouts as$wo): ?>
+          <?php foreach ($recentWorkouts as $wo): ?>
             <tr>
               <td><?= e(format_date($wo['workout_date'])) ?></td>
               <td><?= e($wo['workout_type']) ?></td>
