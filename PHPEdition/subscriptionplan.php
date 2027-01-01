@@ -33,8 +33,8 @@ require_once __DIR__ . '/includes/public_header.php';
 <section class="about-banner">
   <div class="container">
     <p class="aside-eyebrow">MEMBERSHIP PLANS</p>
-    <h1>Simple plans, transparent pricing.</h1>
-    <p>Every active plan includes full gym access, workout logging, body-weight tracking, and online payment history.</p>
+    <h1>Choose the Perfect Plan for You</h1>
+    <p>Every plan grants full access to the ActiveFit features.</p>
   </div>
 </section>
 
