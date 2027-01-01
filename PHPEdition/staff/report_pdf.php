@@ -442,7 +442,6 @@ require_once __DIR__ . '/../includes/header.php';
     </div>
     <div class="actions-row">
       <a class="btn btn-primary btn-sm" href="<?= e(url('staff/report_pdf.php?' . $exportQuery)) ?>">Export PDF</a>
-      <button type="button" class="btn btn-outline btn-sm" onclick="window.print()">Print / Save as PDF</button>
     </div>
   </div>
 
