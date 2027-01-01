@@ -201,7 +201,6 @@ require_once __DIR__ . '/../includes/header.php';
   <div class="panel-header">
     <div>
       <h2><?= $editingPlan ? 'Edit Plan #' . (int) $editingPlan['plan_id'] : 'Add New Plan' ?></h2>
-      <p>Changing a plan price affects future charges only; stored payment and membership rows stay intact.</p>
     </div>
     <?php if ($editingPlan): ?>
       <a class="btn btn-outline btn-sm" href="<?= e(url('staff/plans.php')) ?>">Cancel Edit</a>
@@ -241,7 +240,7 @@ require_once __DIR__ . '/../includes/header.php';
   <div class="panel-header">
     <div>
       <h2>All Membership Plans</h2>
-      <p><?= count($plans) ?> plan<?= count($plans) === 1 ? '' : 's' ?> configured. Deactivating hides a plan from new applications; only unused plans can be deleted.</p>
+      <p><?= count($plans) ?> plan<?= count($plans) === 1 ? '' : 's' ?> configured.</p>
     </div>
   </div>
 
@@ -324,4 +323,3 @@ require_once __DIR__ . '/../includes/header.php';
 </section>
 
 <?php require_once __DIR__ . '/../includes/footer.php'; ?>
-                    
