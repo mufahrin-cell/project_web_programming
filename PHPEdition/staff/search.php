@@ -10,7 +10,8 @@ $tab = in_array($_GET['tab'] ?? '', $allowedTabs, true) ? $_GET['tab'] : 'member
 $q = trim($_GET['q'] ?? '');
 $status = trim($_GET['status'] ?? '');
 $planId = isset($_GET['plan_id']) && ctype_digit((string) $_GET['plan_id']) ? (int) $_GET['plan_id'] : 0;
-$memberId = isset($_GET['member_id']) && ctype_digit((string) $_GET['member_id']) ? (int) $_GET['member_id'] : 0;
+$rawId = ltrim(trim((string) ($_GET['member_id'] ?? '')), '#'); // 5 or #5
+$memberId = ctype_digit($rawId) ? (int) $rawId : 0;
 
 $rawFrom = trim($_GET['from'] ?? '');
 $rawTo = trim($_GET['to'] ?? '');
@@ -24,7 +25,6 @@ if ($from !== '' && $to !== '' && $from > $to) {
 
 // Reference lists for filter dropdowns
 $allPlans = $pdo->query('SELECT plan_id, plan_name FROM plans ORDER BY plan_name ASC')->fetchAll();
-$allMembers = $pdo->query("SELECT user_id, full_name, email FROM users WHERE role = 'member' ORDER BY full_name ASC")->fetchAll();
 
 $rows = [];
 $fitnessWorkouts = [];
@@ -37,6 +37,10 @@ if ($tab === 'members') {
     $where = ["u.role = 'member'"];
     $params = [];
 
+    if ($memberId > 0) {
+        $where[] = 'u.user_id = ?';
+        $params[] = $memberId;
+    }
     if ($q !== '') {
         $like = '%' . $q . '%';
         $where[] = '(u.full_name LIKE ? OR u.email LIKE ? OR COALESCE(u.phone, \'\') LIKE ?)';
@@ -68,6 +72,10 @@ if ($tab === 'members') {
     $where = ['1 = 1'];
     $params = [];
 
+    if ($memberId > 0) {
+        $where[] = 'u.user_id = ?';
+        $params[] = $memberId;
+    }
     if ($q !== '') {
         $like = '%' . $q . '%';
         $where[] = '(u.full_name LIKE ? OR u.email LIKE ? OR p.plan_name LIKE ?)';
@@ -107,6 +115,10 @@ if ($tab === 'members') {
     $where = ['1 = 1'];
     $params = [];
 
+    if ($memberId > 0) {
+        $where[] = 'u.user_id = ?';
+        $params[] = $memberId;
+    }
     if ($q !== '') {
         $like = '%' . $q . '%';
         $where[] = '(u.full_name LIKE ? OR u.email LIKE ? OR py.payment_method LIKE ? OR p.plan_name LIKE ?)';
@@ -224,6 +236,10 @@ require_once __DIR__ . '/../includes/header.php';
     <input type="hidden" name="tab" value="<?= e($tab) ?>" />
     <div class="filter-bar">
       <div class="field">
+        <label for="member_id">Member ID</label>
+        <input type="text" id="member_id" name="member_id" pattern="#?[0-9]+" title="5 or #5" placeholder="5 or #5" value="<?= $memberId > 0 ? $memberId : '' ?>" />
+      </div>
+      <div class="field">
         <label for="q">Keyword</label>
         <input type="text" id="q" name="q" placeholder="Name, email, plan, method..." value="<?= e($q) ?>" />
       </div>
@@ -255,18 +271,6 @@ require_once __DIR__ . '/../includes/header.php';
             <option value="">All statuses</option>
             <?php foreach (['pending', 'verified', 'rejected'] as $st): ?>
               <option value="<?= e($st) ?>" <?= $status === $st ? 'selected' : '' ?>><?= e(ucfirst($st)) ?></option>
-            <?php endforeach; ?>
-          </select>
-        </div>
-      <?php elseif ($tab === 'fitness'): ?>
-        <div class="field">
-          <label for="member_id">Member</label>
-          <select id="member_id" name="member_id">
-            <option value="0">All members</option>
-            <?php foreach ($allMembers as $mb): ?>
-              <option value="<?= (int) $mb['user_id'] ?>" <?= $memberId === (int) $mb['user_id'] ? 'selected' : '' ?>>
-                <?= e($mb['full_name']) ?> (<?= e($mb['email']) ?>)
-              </option>
             <?php endforeach; ?>
           </select>
         </div>
