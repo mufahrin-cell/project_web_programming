@@ -2,417 +2,379 @@
 require_once __DIR__ . '/../config/db.php';
 require_once __DIR__ . '/../includes/auth_check.php';
 
-require_role('staff');
+require_role('member');
+$user = current_user($pdo);
+$userId = (int) $user['user_id'];
 
+// Bahagian bank information
+$bankName    = 'Bank Islam';
+$accountName = 'AZ FIT GYM';
+$accountNo   = '1203 8010 0456 78';
+$qrFile      = 'assets/images/duitnowqr.jpeg';
+
+$methods = ['Bank Transfer', 'DuitNow QR', 'Cash'];
+$errors = [];
+$selectedMid = (int) ($_GET['membership_id'] ?? 0);
+$selectedMethod = 'Bank Transfer';
+$payDate = date('Y-m-d');
+
+// Handle form actions
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $action = $_POST['action'] ?? 'submit';
+
     if (!verify_csrf($_POST['csrf_token'] ?? null)) {
-        set_flash('error', 'Invalid form token. Please refresh and try again.');
-        redirect('staff/payments.php');
-    }
+        $errors[] = 'Invalid form token. Please refresh and try again.';
+    } elseif ($action === 'reselect' || $action === 'cancel_payment') {
+        $payId = (int) ($_POST['payment_id'] ?? 0);
 
-    $action = $_POST['action'] ?? '';
-    $flashType = 'error';
-    $flashMsg = 'Invalid action.';
+        $stmt = $pdo->prepare(
+            "SELECT py.payment_id, py.membership_id
+             FROM payment py
+             JOIN membership m ON m.membership_id = py.membership_id
+             WHERE py.payment_id = ? AND m.user_id = ?
+               AND py.verification_status = 'pending'
+               AND m.membership_status = 'pending'"
+        );
+        $stmt->execute([$payId, $userId]);
+        $row = $stmt->fetch();
 
-    if ($action === 'verify_payment') {
-        $paymentId = (int) ($_POST['payment_id'] ?? 0);
-        $startDate = trim($_POST['start_date'] ?? '');
-
-        if ($paymentId <= 0 || !is_valid_date($startDate)) {
-            $flashMsg = 'Please enter a valid start date before verifying payment.';
+        if (!$row) {
+            $errors[] = 'Pending payment not found (staff may have already processed it).';
         } else {
             try {
                 $pdo->beginTransaction();
+                // Reject the pending payment first
+                $pdo->prepare("UPDATE payment SET verification_status = 'rejected' WHERE payment_id = ? AND verification_status = 'pending'")
+                    ->execute([$row['payment_id']]);
 
-                $stmt = $pdo->prepare(
-                    'SELECT py.payment_id, py.verification_status, py.membership_id,
-                            m.user_id, m.membership_status, p.plan_name, p.duration_months
-                     FROM payment py
-                     JOIN membership m ON m.membership_id = py.membership_id
-                     JOIN plans p ON p.plan_id = m.plan_id
-                     WHERE py.payment_id = :pid
-                     LIMIT 1
-                     FOR UPDATE'
-                );
-                $stmt->execute(['pid' => $paymentId]);
-                $pay = $stmt->fetch();
+                if ($action === 'cancel_payment') {
+                    $pdo->prepare("UPDATE membership SET membership_status = 'cancelled' WHERE membership_id = ? AND user_id = ? AND membership_status = 'pending'")
+                        ->execute([$row['membership_id'], $userId]);
+                    $pdo->commit();
+                    set_flash('success', 'Pending payment and plan application cancelled.');
+                    redirect('member/payment.php');
+                }
 
-                if (!$pay) {
-                    $pdo->rollBack();
-                    $flashMsg = 'Payment record not found.';
-                } elseif ($pay['verification_status'] !== 'pending') {
-                    $pdo->rollBack();
-                    $flashMsg = 'Payment #' . $paymentId . ' has already been processed.';
+                $pdo->commit();
+                set_flash('success', 'Pending payment cancelled. Choose your new payment option below.');
+                redirect('member/payment.php?membership_id=' . (int) $row['membership_id']);
+            } catch (Throwable $e) {
+                if ($pdo->inTransaction()) $pdo->rollBack();
+                $errors[] = 'Could not update payment. Please try again.';
+            }
+        }
+    } elseif ($action === 'cancel_plan') {
+        $mid = (int) ($_POST['membership_id'] ?? 0);
+
+        $stmt = $pdo->prepare(
+            "SELECT m.membership_id FROM membership m
+             WHERE m.membership_id = ? AND m.user_id = ? AND m.membership_status = 'pending'
+               AND NOT EXISTS (
+                   SELECT 1 FROM payment py
+                   WHERE py.membership_id = m.membership_id AND py.verification_status = 'verified'
+               )"
+        );
+        $stmt->execute([$mid, $userId]);
+
+        if (!$stmt->fetch()) {
+            $errors[] = 'This pending plan cannot be cancelled.';
+        } else {
+            try {
+                $pdo->beginTransaction();
+                $pdo->prepare("UPDATE payment SET verification_status = 'rejected' WHERE membership_id = ? AND verification_status = 'pending'")
+                    ->execute([$mid]);
+                $pdo->prepare("UPDATE membership SET membership_status = 'cancelled' WHERE membership_id = ? AND user_id = ? AND membership_status = 'pending'")
+                    ->execute([$mid, $userId]);
+                $pdo->commit();
+                set_flash('success', 'Pending plan application #' . $mid . ' cancelled.');
+                redirect('member/payment.php');
+            } catch (Throwable $e) {
+                if ($pdo->inTransaction()) $pdo->rollBack();
+                $errors[] = 'Could not cancel plan. Please try again.';
+            }
+        }
+    } else {
+        // Submit new payment
+        $selectedMid = (int) ($_POST['membership_id'] ?? 0);
+        $selectedMethod = trim($_POST['payment_method'] ?? '');
+        $payDate = trim($_POST['payment_date'] ?? '');
+        $uploadExt = '';
+
+        if ($selectedMid <= 0) $errors[] = 'Please select a pending membership.';
+        if (!in_array($selectedMethod, $methods, true)) $errors[] = 'Please select a valid payment method.';
+        if (!is_valid_date($payDate) || $payDate > date('Y-m-d')) $errors[] = 'Please enter a valid payment date (not in the future).';
+
+        // Validate optional receipt upload
+        if (isset($_FILES['evidence']) && $_FILES['evidence']['error'] !== UPLOAD_ERR_NO_FILE) {
+            if ($_FILES['evidence']['error'] !== UPLOAD_ERR_OK) {
+                $errors[] = 'File upload failed (max 5 MB).';
+            } elseif ($_FILES['evidence']['size'] > 5 * 1024 * 1024) {
+                $errors[] = 'Receipt must be 5 MB or smaller.';
+            } else {
+                $mime = (new finfo(FILEINFO_MIME_TYPE))->file($_FILES['evidence']['tmp_name']);
+                $types = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp', 'application/pdf' => 'pdf'];
+                if (!isset($types[$mime])) {
+                    $errors[] = 'Receipt must be JPG, PNG, WEBP, or PDF.';
                 } else {
-                    $expiryDate = calculate_expiry_date($startDate, (int) $pay['duration_months']);
+                    $uploadExt = $types[$mime];
+                }
+            }
+        }
 
-                    $updPay = $pdo->prepare(
-                        "UPDATE payment SET verification_status = 'verified' WHERE payment_id = :pid"
-                    );
-                    $updPay->execute(['pid' => $paymentId]);
+        if (empty($errors)) {
+            try {
+                $pdo->beginTransaction();
 
-                    $updMem = $pdo->prepare(
-                        "UPDATE membership
-                         SET start_date = :start_date, expiry_date = :expiry_date, membership_status = 'active'
-                         WHERE membership_id = :mid"
-                    );
-                    $updMem->execute([
-                        'start_date' => $startDate,
-                        'expiry_date' => $expiryDate,
-                        'mid' => (int) $pay['membership_id'],
-                    ]);
+                // Load real plan price from DB and ensure no duplicate pending payment
+                $stmt = $pdo->prepare(
+                    "SELECT m.membership_id, p.price
+                     FROM membership m
+                     JOIN plans p ON p.plan_id = m.plan_id
+                     WHERE m.membership_id = ? AND m.user_id = ? AND m.membership_status = 'pending'
+                       AND NOT EXISTS (
+                           SELECT 1 FROM payment py
+                           WHERE py.membership_id = m.membership_id AND py.verification_status = 'pending'
+                       )
+                     FOR UPDATE"
+                );
+                $stmt->execute([$selectedMid, $userId]);
+                $mem = $stmt->fetch();
 
-                    // Expire any older active membership for this user whose expiry date is before the new start date
-                    $expireOld = $pdo->prepare(
-                        "UPDATE membership
-                         SET membership_status = 'expired'
-                         WHERE user_id = :uid
-                           AND membership_id <> :mid
-                           AND membership_status = 'active'
-                           AND expiry_date < :start_check"
-                    );
-                    $expireOld->execute([
-                        'uid' => (int) $pay['user_id'],
-                        'mid' => (int) $pay['membership_id'],
-                        'start_check' => $startDate,
-                    ]);
+                if (!$mem) {
+                    $pdo->rollBack();
+                    $errors[] = 'Membership not payable or already has a pending payment. Use Reselect below to change it.';
+                } else {
+                    $pdo->prepare(
+                        "INSERT INTO payment (amount, payment_date, payment_method, verification_status, membership_id)
+                         VALUES (?, ?, ?, 'pending', ?)"
+                    )->execute([(float) $mem['price'], $payDate, $selectedMethod, $selectedMid]);
+
+                    $newId = (int) $pdo->lastInsertId();
+
+                    if ($uploadExt !== '') {
+                        $dir = __DIR__ . '/../uploads/evidence';
+                        if (!is_dir($dir)) mkdir($dir, 0755, true);
+                        if (!move_uploaded_file($_FILES['evidence']['tmp_name'], "$dir/payment_$newId.$uploadExt")) {
+                            throw new RuntimeException('Upload move failed.');
+                        }
+                    }
 
                     $pdo->commit();
-                    $flashType = 'success';
-                    $flashMsg = 'Payment #' . $paymentId . ' verified! Membership #' . (int) $pay['membership_id'] . ' (' . $pay['plan_name'] . ') is active from ' . format_date($startDate) . ' to ' . format_date($expiryDate) . '.';
+                    set_flash('success', "Payment #$newId submitted ($selectedMethod — " . format_rm($mem['price']) . ').');
+                    redirect('member/payment.php');
                 }
             } catch (Throwable $e) {
-                if ($pdo->inTransaction()) {
-                    $pdo->rollBack();
-                }
-                error_log('ActiveFit staff/payments.php verify error: ' . $e->getMessage());
-                $flashMsg = 'Database error while verifying payment.';
-            }
-        }
-    } elseif ($action === 'reject_payment') {
-        $paymentId = (int) ($_POST['payment_id'] ?? 0);
-        if ($paymentId <= 0) {
-            $flashMsg = 'Invalid payment ID.';
-        } else {
-            $upd = $pdo->prepare(
-                "UPDATE payment
-                 SET verification_status = 'rejected'
-                 WHERE payment_id = :pid AND verification_status = 'pending'"
-            );
-            $upd->execute(['pid' => $paymentId]);
-            if ($upd->rowCount() > 0) {
-                $flashType = 'success';
-                $flashMsg = 'Payment #' . $paymentId . ' marked as rejected. The member can resubmit payment proof.';
-            } else {
-                $flashMsg = 'Payment #' . $paymentId . ' is not pending or does not exist.';
-            }
-        }
-    } elseif ($action === 'update_membership_status') {
-        $membershipId = (int) ($_POST['membership_id'] ?? 0);
-        $newStatus = $_POST['membership_status'] ?? '';
-        $startDate = trim($_POST['start_date'] ?? '');
-        $allowedStatuses = ['pending', 'active', 'expired', 'cancelled', 'rejected'];
-
-        if ($membershipId <= 0 || !in_array($newStatus, $allowedStatuses, true)) {
-            $flashMsg = 'Invalid membership status update.';
-        } else {
-            $mStmt = $pdo->prepare(
-                'SELECT m.membership_id, m.start_date, m.expiry_date, p.duration_months
-                 FROM membership m
-                 JOIN plans p ON p.plan_id = m.plan_id
-                 WHERE m.membership_id = :mid
-                 LIMIT 1'
-            );
-            $mStmt->execute(['mid' => $membershipId]);
-            $mem = $mStmt->fetch();
-
-            if (!$mem) {
-                $flashMsg = 'Membership record not found.';
-            } elseif ($newStatus === 'active') {
-                $effectiveStart = is_valid_date($startDate) ? $startDate : ($mem['start_date'] ?? '');
-                if (!is_valid_date($effectiveStart)) {
-                    $flashMsg = 'A valid start date is required to set a membership to active.';
-                } else {
-                    $expiryDate = calculate_expiry_date($effectiveStart, (int) $mem['duration_months']);
-                    $upd = $pdo->prepare(
-                        "UPDATE membership
-                         SET start_date = :start_date, expiry_date = :expiry_date, membership_status = 'active'
-                         WHERE membership_id = :mid"
-                    );
-                    $upd->execute([
-                        'start_date' => $effectiveStart,
-                        'expiry_date' => $expiryDate,
-                        'mid' => $membershipId,
-                    ]);
-                    $flashType = 'success';
-                    $flashMsg = 'Membership #' . $membershipId . ' updated to active (' . format_date($effectiveStart) . ' to ' . format_date($expiryDate) . ').';
-                }
-            } else {
-                $upd = $pdo->prepare(
-                    'UPDATE membership SET membership_status = :status WHERE membership_id = :mid'
-                );
-                $upd->execute([
-                    'status' => $newStatus,
-                    'mid' => $membershipId,
-                ]);
-                $flashType = 'success';
-                $flashMsg = 'Membership #' . $membershipId . ' status updated to ' . $newStatus . '.';
+                if ($pdo->inTransaction()) $pdo->rollBack();
+                $errors[] = 'Could not save payment. Please try again.';
             }
         }
     }
-
-    set_flash($flashType, $flashMsg);
-    redirect('staff/payments.php');
 }
 
-// Pending payments queue with suggested start date for renewals
-$pendingPayments = $pdo->query(
-    "SELECT py.payment_id, py.amount, py.payment_date, py.payment_method, py.membership_id,
-            m.membership_status, u.full_name, u.email, p.plan_name, p.duration_months,
-            (SELECT DATE_ADD(MAX(m2.expiry_date), INTERVAL 1 DAY)
-             FROM membership m2
-             WHERE m2.user_id = m.user_id
-               AND m2.membership_status = 'active'
-               AND m2.membership_id <> m.membership_id
-               AND m2.expiry_date >= CURDATE()) AS suggested_start
-     FROM payment py
-     JOIN membership m ON m.membership_id = py.membership_id
-     JOIN users u ON u.user_id = m.user_id
-     JOIN plans p ON p.plan_id = m.plan_id
-     WHERE py.verification_status = 'pending'
-     ORDER BY py.payment_date ASC, py.payment_id ASC"
-)->fetchAll();
-
-// Processed payments history
-$paymentHistory = $pdo->query(
-    "SELECT py.payment_id, py.amount, py.payment_date, py.payment_method, py.verification_status,
-            py.membership_id, u.full_name, p.plan_name
-     FROM payment py
-     JOIN membership m ON m.membership_id = py.membership_id
-     JOIN users u ON u.user_id = m.user_id
-     JOIN plans p ON p.plan_id = m.plan_id
-     WHERE py.verification_status <> 'pending'
-     ORDER BY py.payment_id DESC
-     LIMIT 100"
-)->fetchAll();
-
-// Subscriptions list for manual status processing (FR-09)
-$memberships = $pdo->query(
-    'SELECT m.membership_id, m.start_date, m.expiry_date, m.membership_status,
-            u.full_name, u.email, p.plan_name, p.duration_months
+// Pending memberships ready to pay (no pending payment yet)
+$payStmt = $pdo->prepare(
+    "SELECT m.membership_id, p.plan_name, p.price
      FROM membership m
-     JOIN users u ON u.user_id = m.user_id
      JOIN plans p ON p.plan_id = m.plan_id
-     ORDER BY (m.membership_status = \'active\') DESC, (m.membership_status = \'pending\') DESC, m.membership_id DESC
-     LIMIT 100'
-)->fetchAll();
+     WHERE m.user_id = ? AND m.membership_status = 'pending'
+       AND NOT EXISTS (
+           SELECT 1 FROM payment py
+           WHERE py.membership_id = m.membership_id AND py.verification_status = 'pending'
+       )
+     ORDER BY m.membership_id DESC"
+);
+$payStmt->execute([$userId]);
+$payable = $payStmt->fetchAll();
 
-$pageTitle = 'Payment Verification & Subscriptions';
-$pageSubtitle = 'Verify member payments, calculate expiry dates (BR-06), and manage subscription statuses (FR-09).';
-$activeNav = 'payments';
+$activeMem = $payable[0] ?? null;
+foreach ($payable as $row) {
+    if ((int) $row['membership_id'] === $selectedMid) {
+        $activeMem = $row;
+        break;
+    }
+}
+
+// All payments by this member (single table with Reselect / Cancel for pending rows)
+$histStmt = $pdo->prepare(
+    "SELECT py.payment_id, py.amount, py.payment_date, py.payment_method, py.verification_status,
+            py.membership_id, p.plan_name, m.membership_status
+     FROM payment py
+     JOIN membership m ON m.membership_id = py.membership_id
+     JOIN plans p ON p.plan_id = m.plan_id
+     WHERE m.user_id = ?
+     ORDER BY py.payment_id DESC"
+);
+$histStmt->execute([$userId]);
+$history = $histStmt->fetchAll();
+
+$qrExists = is_file(__DIR__ . '/../' . $qrFile);
+$qrUrl = url($qrFile);
+
+$pageTitle = 'Submit Payment';
+$pageSubtitle = 'Pay by Bank Transfer, DuitNow QR, or Cash — or manage pending payments below.';
+$activeNav = 'payment';
 require_once __DIR__ . '/../includes/header.php';
 ?>
 
+<?php foreach ($errors as $err): ?>
+  <div class="flash flash-error"><?= e($err) ?></div>
+<?php endforeach; ?>
+
 <section class="panel">
   <div class="panel-header">
-    <div>
-      <h2>Pending Payments Queue</h2>
-    </div>
+    <h2>Make a Payment</h2>
+    <a class="btn btn-outline btn-sm" href="<?= e(url('member/plans.php')) ?>">View Plans</a>
+  </div>
+
+  <?php if (!$activeMem): ?>
+    <p class="text-muted" style="margin:0;">
+      No pending membership ready to pay. Apply for a plan, or click <strong>Reselect</strong> on a pending row below.
+    </p>
+  <?php else: ?>
+    <?php
+      $initId = (int) $activeMem['membership_id'];
+      $initAmt = format_rm($activeMem['price']);
+      $initRef = 'AF-MEM-' . $initId;
+    ?>
+    <form class="form-stack" method="post" action="<?= e(url('member/payment.php')) ?>" enctype="multipart/form-data">
+      <?= csrf_field() ?>
+      <input type="hidden" name="action" value="submit">
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="membership_id">Pending Membership</label>
+          <select id="membership_id" name="membership_id" required>
+            <?php foreach ($payable as $pm): ?>
+              <?php $pmId = (int) $pm['membership_id']; ?>
+              <option value="<?= $pmId ?>" data-amount="<?= e(format_rm($pm['price'])) ?>" data-ref="AF-MEM-<?= $pmId ?>" <?= $pmId === $initId ? 'selected' : '' ?>>
+                #<?= $pmId ?> — <?= e($pm['plan_name']) ?> (<?= e(format_rm($pm['price'])) ?>)
+              </option>
+            <?php endforeach; ?>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="payment_method">Payment Method</label>
+          <select id="payment_method" name="payment_method" required>
+            <?php foreach ($methods as $m): ?>
+              <option value="<?= e($m) ?>" <?= $selectedMethod === $m ? 'selected' : '' ?>><?= e($m) ?></option>
+            <?php endforeach; ?>
+          </select>
+        </div>
+      </div>
+
+      <!-- Bank Transfer Info -->
+      <div id="boxBank" style="padding:14px 16px;background:#F5F7FA;border:1px solid #D9E0E8;border-radius:10px;<?= $selectedMethod !== 'Bank Transfer' ? 'display:none;' : '' ?>">
+        <p style="margin:0 0 6px;"><strong>Bank:</strong> <?= e($bankName) ?> &nbsp;|&nbsp; <strong>Account Name:</strong> <?= e($accountName) ?></p>
+        <p style="margin:0 0 6px;font-size:1.15rem;"><strong>Account No:</strong> <?= e($accountNo) ?></p>
+        <p style="margin:0;color:#4E5D73;">Transfer <strong class="js-amt"><?= e($initAmt) ?></strong> with reference <strong class="js-ref"><?= e($initRef) ?></strong>, then upload your receipt below.</p>
+      </div>
+
+      <!-- DuitNow QR Info -->
+      <div id="boxQr" style="padding:14px 16px;background:#F5F7FA;border:1px solid #D9E0E8;border-radius:10px;<?= $selectedMethod !== 'DuitNow QR' ? 'display:none;' : '' ?>">
+        <div style="display:flex;flex-wrap:wrap;gap:18px;align-items:center;">
+          <?php if ($qrExists): ?>
+            <img src="<?= e($qrUrl) ?>" alt="DuitNow QR" style="width:190px;max-width:100%;height:auto;background:#fff;padding:6px;border:1px solid #D9E0E8;border-radius:10px;">
+          <?php else: ?>
+            <p class="text-muted" style="margin:0;">Save your QR image at <code>PROJECTPHP/<?= e($qrFile) ?></code></p>
+          <?php endif; ?>
+          <div>
+            <p style="margin:0 0 6px;"><strong>Scan DuitNow QR</strong> (<?= e($accountName) ?> — <?= e($bankName) ?>)</p>
+            <p style="margin:0 0 6px;">Amount: <strong class="js-amt"><?= e($initAmt) ?></strong></p>
+            <p style="margin:0 0 8px;">Reference: <strong class="js-ref"><?= e($initRef) ?></strong></p>
+            <?php if ($qrExists): ?>
+              <a class="btn btn-outline btn-sm" href="<?= e($qrUrl) ?>" download>Download QR</a>
+            <?php endif; ?>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cash Info -->
+      <div id="boxCash" style="padding:14px 16px;background:#F5F7FA;border:1px solid #D9E0E8;border-radius:10px;<?= $selectedMethod !== 'Cash' ? 'display:none;' : '' ?>">
+        <p style="margin:0;">Pay <strong class="js-amt"><?= e($initAmt) ?></strong> at the front desk and quote <strong class="js-ref"><?= e($initRef) ?></strong>. Submit this form so staff can verify it.</p>
+      </div>
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="payment_date">Payment Date</label>
+          <input type="date" id="payment_date" name="payment_date" value="<?= e($payDate) ?>" max="<?= e(date('Y-m-d')) ?>" required>
+        </div>
+
+        <div class="field">
+          <label for="evidence">Receipt Proof (Optional) (JPG, PNG, WEBP, PDF, max 5 MB)</label>
+          <input type="file" id="evidence" name="evidence" accept=".jpg,.jpeg,.png,.webp,.pdf">
+        </div>
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;gap:10px;">
+        <button type="submit" class="btn btn-primary">Submit Payment</button>
+        <button type="submit" form="cancelPlanForm" class="btn btn-outline" style="color:#B42318;border-color:#E7B5B8;">Cancel Plan</button>
+      </div>
+    </form>
+
+    <form id="cancelPlanForm" method="post" action="<?= e(url('member/payment.php')) ?>" onsubmit="return confirm('Cancel this pending plan application?');" hidden>
+      <?= csrf_field() ?>
+      <input type="hidden" name="action" value="cancel_plan">
+      <input type="hidden" name="membership_id" id="cancelPlanId" value="<?= $initId ?>">
+    </form>
+  <?php endif; ?>
+</section>
+
+<section class="panel">
+  <div class="panel-header">  
+    <h2>My Payment History</h2>
   </div>
 
   <div class="table-wrap">
     <table>
       <thead>
         <tr>
-          <th>Payment</th>
-          <th>Member / Plan</th>
-          <th>Amount</th>
-          <th>Method &amp; Date</th>
-          <th>Evidence</th>
-          <th>Verify / Reject</th>
+          <th>ID</th><th>Plan</th><th>Amount</th><th>Method</th><th>Date</th><th>Receipt</th><th>Status</th><th>Action</th>
         </tr>
       </thead>
       <tbody>
-        <?php if (empty($pendingPayments)): ?>
-          <tr><td colspan="6" class="empty-cell">No pending payments to verify.</td></tr>
+        <?php if (empty($history)): ?>
+          <tr><td colspan="8" class="empty-cell">No payments yet.</td></tr>
         <?php else: ?>
-          <?php foreach ($pendingPayments as $pay): ?>
+          <?php foreach ($history as $p): ?>
             <?php
-              $defaultStart = !empty($pay['suggested_start']) ? $pay['suggested_start'] : date('Y-m-d');
-              $previewExpiry = calculate_expiry_date($defaultStart, (int) $pay['duration_months']);
+              $pid = (int) $p['payment_id'];
+              $canEdit = ($p['verification_status'] === 'pending' && $p['membership_status'] === 'pending');
             ?>
             <tr>
+              <td>#<?= $pid ?></td>
+              <td><?= e($p['plan_name']) ?> (Mem #<?= (int) $p['membership_id'] ?>)</td>
+              <td><strong><?= e(format_rm($p['amount'])) ?></strong></td>
+              <td><?= e($p['payment_method']) ?></td>
+              <td><?= e(format_date($p['payment_date'])) ?></td>
               <td>
-                <strong>#<?= (int) $pay['payment_id'] ?></strong><br />
-                <span class="text-muted">Mem #<?= (int) $pay['membership_id'] ?></span>
-              </td>
-              <td>
-                <strong><?= e($pay['full_name']) ?></strong><br />
-                <span class="text-muted"><?= e($pay['plan_name']) ?> (<?= (int) $pay['duration_months'] ?> mo)</span>
-              </td>
-              <td><strong><?= e(format_rm($pay['amount'])) ?></strong></td>
-              <td>
-                <?= e($pay['payment_method']) ?><br />
-                <span class="text-muted"><?= e(format_date($pay['payment_date'])) ?></span>
-              </td>
-              <td>
-                <?php if (find_payment_evidence((int) $pay['payment_id']) !== null): ?>
-                  <a class="btn btn-outline btn-sm" href="<?= e(url('includes/evidence.php?payment_id=' . (int) $pay['payment_id'])) ?>" target="_blank" rel="noopener">View</a>
+                <?php if (find_payment_evidence($pid) !== null): ?>
+                  <a class="btn btn-outline btn-sm" href="<?= e(url('includes/evidence.php?payment_id=' . $pid)) ?>" target="_blank" rel="noopener">View</a>
                 <?php else: ?>
                   <span class="text-muted">None</span>
                 <?php endif; ?>
               </td>
+              <td><span class="badge <?= e(badge_class($p['verification_status'])) ?>"><?= e($p['verification_status']) ?></span></td>
               <td>
-                <form
-                  class="form-stack"
-                  method="post"
-                  action="<?= e(url('staff/payments.php')) ?>"
-                  data-confirm="Verify payment #<?= (int) $pay['payment_id'] ?> and activate membership #<?= (int) $pay['membership_id'] ?>?"
-                >
-                  <?= csrf_field() ?>
-                  <input type="hidden" name="action" value="verify_payment" />
-                  <input type="hidden" name="payment_id" value="<?= (int) $pay['payment_id'] ?>" />
-                  <div class="field">
-                    <label for="start_<?= (int) $pay['payment_id'] ?>">Start Date</label>
-                    <input
-                      type="date"
-                      id="start_<?= (int) $pay['payment_id'] ?>"
-                      name="start_date"
-                      value="<?= e($defaultStart) ?>"
-                      data-duration-months="<?= (int) $pay['duration_months'] ?>"
-                      data-expiry-target="exp_preview_<?= (int) $pay['payment_id'] ?>"
-                      required
-                    />
+                <?php if ($canEdit): ?>
+                  <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                    <form method="post" action="<?= e(url('member/payment.php')) ?>" style="margin:0;" onsubmit="return confirm('Cancel this payment and reselect your option?');">
+                      <?= csrf_field() ?>
+                      <input type="hidden" name="action" value="reselect">
+                      <input type="hidden" name="payment_id" value="<?= $pid ?>">
+                      <button type="submit" class="btn btn-outline btn-sm">Reselect</button>
+                    </form>
+                    <form method="post" action="<?= e(url('member/payment.php')) ?>" style="margin:0;" onsubmit="return confirm('Cancel this pending payment and plan?');">
+                      <?= csrf_field() ?>
+                      <input type="hidden" name="action" value="cancel_payment">
+                      <input type="hidden" name="payment_id" value="<?= $pid ?>">
+                      <button type="submit" class="btn btn-outline btn-sm" style="color:#B42318;border-color:#E7B5B8;">Cancel</button>
+                    </form>
                   </div>
-                  <small class="text-muted">
-                    Est. expiry: <strong id="exp_preview_<?= (int) $pay['payment_id'] ?>"><?= e($previewExpiry) ?></strong>
-                  </small>
-                  <div class="actions-row">
-                    <button type="submit" class="btn btn-primary btn-sm">Verify &amp; Activate</button>
-                  </div>
-                </form>
-
-                <form
-                  class="inline-form"
-                  method="post"
-                  action="<?= e(url('staff/payments.php')) ?>"
-                  style="display: inline-block; margin-top: 6px;"
-                  data-confirm="Reject payment #<?= (int) $pay['payment_id'] ?>? The member will be allowed to resubmit."
-                >
-                  <?= csrf_field() ?>
-                  <input type="hidden" name="action" value="reject_payment" />
-                  <input type="hidden" name="payment_id" value="<?= (int) $pay['payment_id'] ?>" />
-                  <button type="submit" class="btn btn-danger btn-sm">Reject</button>
-                </form>
-              </td>
-            </tr>
-          <?php endforeach; ?>
-        <?php endif; ?>
-      </tbody>
-    </table>
-  </div>
-</section>
-
-<section class="panel">
-  <div class="panel-header">
-    <div>
-      <h2>Subscription Status Management</h2>
-    </div>
-  </div>
-
-  <div class="table-wrap">
-    <table>
-      <thead>
-        <tr>
-          <th>ID</th>
-          <th>Member</th>
-          <th>Plan</th>
-          <th>Start / Expiry</th>
-          <th>Current Status</th>
-          <th>Update Status</th>
-        </tr>
-      </thead>
-      <tbody>
-        <?php if (empty($memberships)): ?>
-          <tr><td colspan="6" class="empty-cell">No membership records found.</td></tr>
-        <?php else: ?>
-          <?php foreach ($memberships as $mem): ?>
-            <tr>
-              <td>#<?= (int) $mem['membership_id'] ?></td>
-              <td>
-                <strong><?= e($mem['full_name']) ?></strong><br />
-                <span class="text-muted"><?= e($mem['email']) ?></span>
-              </td>
-              <td><?= e($mem['plan_name']) ?></td>
-              <td>
-                <?= e(format_date($mem['start_date'])) ?> &rarr; <?= e(format_date($mem['expiry_date'])) ?>
-              </td>
-              <td><span class="badge <?= e(badge_class($mem['membership_status'])) ?>"><?= e($mem['membership_status']) ?></span></td>
-              <td>
-                <form class="inline-form" method="post" action="<?= e(url('staff/payments.php')) ?>" data-confirm="Update membership #<?= (int) $mem['membership_id'] ?> status?">
-                  <?= csrf_field() ?>
-                  <input type="hidden" name="action" value="update_membership_status" />
-                  <input type="hidden" name="membership_id" value="<?= (int) $mem['membership_id'] ?>" />
-                  <input type="hidden" name="start_date" value="<?= e($mem['start_date'] ?? '') ?>" />
-                  <div class="actions-row">
-                    <select name="membership_status" aria-label="Status for membership <?= (int) $mem['membership_id'] ?>">
-                      <?php foreach (['pending', 'active', 'expired', 'cancelled', 'rejected'] as $st): ?>
-                        <option value="<?= e($st) ?>" <?= $mem['membership_status'] === $st ? 'selected' : '' ?>><?= e(ucfirst($st)) ?></option>
-                      <?php endforeach; ?>
-                    </select>
-                    <button type="submit" class="btn btn-outline btn-sm">Update</button>
-                  </div>
-                </form>
-              </td>
-            </tr>
-          <?php endforeach; ?>
-        <?php endif; ?>
-      </tbody>
-    </table>
-  </div>
-</section>
-
-<section class="panel">
-  <div class="panel-header">
-    <div>
-      <h2>Processed Payment History</h2>
-    </div>
-  </div>
-
-  <div class="table-wrap">
-    <table>
-      <thead>
-        <tr>
-          <th>Payment ID</th>
-          <th>Member</th>
-          <th>Plan</th>
-          <th>Amount</th>
-          <th>Date</th>
-          <th>Method</th>
-          <th>Evidence</th>
-          <th>Status</th>
-        </tr>
-      </thead>
-      <tbody>
-        <?php if (empty($paymentHistory)): ?>
-          <tr><td colspan="8" class="empty-cell">No processed payments yet.</td></tr>
-        <?php else: ?>
-          <?php foreach ($paymentHistory as $pay): ?>
-            <tr>
-              <td>#<?= (int) $pay['payment_id'] ?></td>
-              <td><?= e($pay['full_name']) ?></td>
-              <td><?= e($pay['plan_name']) ?> (#<?= (int) $pay['membership_id'] ?>)</td>
-              <td><strong><?= e(format_rm($pay['amount'])) ?></strong></td>
-              <td><?= e(format_date($pay['payment_date'])) ?></td>
-              <td><?= e($pay['payment_method']) ?></td>
-              <td>
-                <?php if (find_payment_evidence((int) $pay['payment_id']) !== null): ?>
-                  <a class="btn btn-outline btn-sm" href="<?= e(url('includes/evidence.php?payment_id=' . (int) $pay['payment_id'])) ?>" target="_blank" rel="noopener">View</a>
                 <?php else: ?>
-                  <span class="text-muted">None</span>
+                  <span class="text-muted">&mdash;</span>
                 <?php endif; ?>
               </td>
-              <td><span class="badge <?= e(badge_class($pay['verification_status'])) ?>"><?= e($pay['verification_status']) ?></span></td>
             </tr>
           <?php endforeach; ?>
         <?php endif; ?>
@@ -422,19 +384,26 @@ require_once __DIR__ . '/../includes/header.php';
 </section>
 
 <script>
-  document.querySelectorAll('[data-duration-months]').forEach((input) => {
-    input.addEventListener('change', () => {
-      const target = document.getElementById(input.dataset.expiryTarget);
-      if (!target || !/^\d{4}-\d{2}-\d{2}$/.test(input.value)) return;
-      const [y, m, d] = input.value.split('-').map(Number);
-      const months = Number(input.dataset.durationMonths || 1);
-      const dt = new Date(Date.UTC(y, m - 1 + months, d));
-      const yy = dt.getUTCFullYear();
-      const mm = String(dt.getUTCMonth() + 1).padStart(2, '0');
-      const dd = String(dt.getUTCDate()).padStart(2, '0');
-      target.textContent = yy + '-' + mm + '-' + dd;
-    });
-  });
+const memSel = document.getElementById('membership_id');
+const paySel = document.getElementById('payment_method');
+
+function updatePaymentUI() {
+  if (paySel) {
+    document.getElementById('boxBank').style.display = paySel.value === 'Bank Transfer' ? 'block' : 'none';
+    document.getElementById('boxQr').style.display   = paySel.value === 'DuitNow QR' ? 'block' : 'none';
+    document.getElementById('boxCash').style.display = paySel.value === 'Cash' ? 'block' : 'none';
+  }
+  if (memSel && memSel.options.length) {
+    const opt = memSel.options[memSel.selectedIndex];
+    document.querySelectorAll('.js-amt').forEach(el => el.textContent = opt.dataset.amount);
+    document.querySelectorAll('.js-ref').forEach(el => el.textContent = opt.dataset.ref);
+    const cancelId = document.getElementById('cancelPlanId');
+    if (cancelId) cancelId.value = opt.value;
+  }
+}
+
+memSel?.addEventListener('change', updatePaymentUI);
+paySel?.addEventListener('change', updatePaymentUI);
 </script>
 
 <?php require_once __DIR__ . '/../includes/footer.php'; ?>
