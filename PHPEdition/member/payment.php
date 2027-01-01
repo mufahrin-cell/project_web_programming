@@ -324,11 +324,8 @@ require_once __DIR__ . '/../includes/header.php';
 </section>
 
 <section class="panel">
-  <div class="panel-header">
-    <div>
-      <h2>My Payment History</h2>
-      <p><?= count($history) ?> record<?= count($history) === 1 ? '' : 's' ?> kept for tracking.</p>
-    </div>
+  <div class="panel-header">  
+    <h2>My Payment History</h2>
   </div>
 
   <div class="table-wrap">
