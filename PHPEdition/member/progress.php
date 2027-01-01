@@ -69,7 +69,7 @@ if ($isAllTime) {
 }
 $workoutRows = $woStmt->fetchAll();
 
-// Compute workout completion metrics (BR-09)
+// Compute workout completion metrics
 $totalWorkouts = count($workoutRows);
 $completedCount = 0;
 $plannedCount = 0;
@@ -163,7 +163,6 @@ require_once __DIR__ . '/../includes/header.php';
   <div class="panel-header">
     <div>
       <h2>Select Period</h2>
-      <p>Showing: <strong><?= e($periodLabel) ?></strong></p>
     </div>
     <div class="actions-row">
       <a class="btn btn-outline btn-sm" href="<?= e(url('member/progress.php?from=' . date('Y-m-01') . '&to=' . date('Y-m-d'))) ?>">This Month</a>
@@ -203,19 +202,17 @@ require_once __DIR__ . '/../includes/header.php';
   <article class="stat-card">
     <p>Completed Duration</p>
     <h3><?= $completedMinutes ?> min</h3>
-    <small>Total active minutes in period</small>
   </article>
   <article class="stat-card">
     <p>Weight Change (Period)</p>
     <h3><?= e($weightDeltaText) ?></h3>
-    <small><?= count($weightRows) ?> measurement<?= count($weightRows) === 1 ? '' : 's' ?></small>
   </article>
 </section>
 
 <section class="panel">
   <div class="panel-header">
     <div>
-      <h2>Completion Rate Formula (BR-09)</h2>
+      <h2>Completion Rate</h2>
       <p>
         Completion rate = (completed sessions / all sessions recorded in selected period) &times; 100
         = (<?= $completedCount ?> / <?= $totalWorkouts ?>) &times; 100 = <strong><?= e(number_format($completionRate, 1)) ?>%</strong>
@@ -229,10 +226,7 @@ require_once __DIR__ . '/../includes/header.php';
 
 <section class="panel">
   <div class="panel-header">
-    <div>
-      <h2>Body-Weight Trend</h2>
-      <p>Measurements recorded during <?= e($periodLabel) ?>.</p>
-    </div>
+    <h2>Body-Weight Trend</h2>
     <a class="btn btn-outline btn-sm" href="<?= e(url('member/weight.php')) ?>">Add Measurement</a>
   </div>
 
@@ -278,10 +272,7 @@ require_once __DIR__ . '/../includes/header.php';
 <div class="grid-2">
   <section class="panel">
     <div class="panel-header">
-      <div>
-        <h2>Period Workouts</h2>
-        <p><?= $totalWorkouts ?> session<?= $totalWorkouts === 1 ? '' : 's' ?></p>
-      </div>
+      <h2>Period Workouts</h2>
     </div>
     <div class="table-wrap">
       <table>
@@ -313,10 +304,7 @@ require_once __DIR__ . '/../includes/header.php';
 
   <section class="panel">
     <div class="panel-header">
-      <div>
-        <h2>Period Weight Records</h2>
-        <p><?= count($weightRows) ?> measurement<?= count($weightRows) === 1 ? '' : 's' ?></p>
-      </div>
+      <h2>Period Weight Records</h2>
     </div>
     <div class="table-wrap">
       <table>
