@@ -222,10 +222,7 @@ require_once __DIR__ . '/../includes/header.php';
 
 <section class="panel">
   <div class="panel-header">
-    <div>
-      <h2>Make a Payment</h2>
-      <p>Amount follows your selected membership plan.</p>
-    </div>
+    <h2>Make a Payment</h2>
     <a class="btn btn-outline btn-sm" href="<?= e(url('member/plans.php')) ?>">View Plans</a>
   </div>
 
