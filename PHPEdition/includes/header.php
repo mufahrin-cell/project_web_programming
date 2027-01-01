@@ -15,6 +15,7 @@ if ($role === 'staff') {
         ['key' => 'payments', 'label' => 'Verify Payments', 'href' => 'staff/payments.php'],
         ['key' => 'search', 'label' => 'Search & Records', 'href' => 'staff/search.php'],
         ['key' => 'reports', 'label' => 'Reports (PDF)', 'href' => 'staff/report_pdf.php'],
+        ['key' => 'content', 'label' => 'Site Content', 'href' => 'staff/content.php'],
     ];
 } elseif ($role === 'member') {
     $navItems = [
@@ -26,6 +27,7 @@ if ($role === 'staff') {
         ['key' => 'weight', 'label' => 'Body Weight', 'href' => 'member/weight.php'],
         ['key' => 'workout', 'label' => 'Workouts', 'href' => 'member/workout.php'],
         ['key' => 'progress', 'label' => 'Progress', 'href' => 'member/progress.php'],
+        ['key' => 'bmi', 'label' => 'BMI Calculator', 'href' => 'member/bmi.php'], 
         ['key' => 'profile', 'label' => 'Profile', 'href' => 'member/profile.php'],
     ];
 }
