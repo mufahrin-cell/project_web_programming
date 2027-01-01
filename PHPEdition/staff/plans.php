@@ -45,12 +45,60 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!$target) {
             set_flash('error', 'Plan not found.');
         } else {
-            $newStatus = $target['status'] === 'active' ? 'inactive' : 'active';$updStmt = $pdo->prepare('UPDATE plans SET status = :status WHERE plan_id = :pid');$updStmt->execute([
+            $newStatus = $target['status'] === 'active' ? 'inactive' : 'active';
+            $updStmt = $pdo->prepare('UPDATE plans SET status = :status WHERE plan_id = :pid');
+            $updStmt->execute([
                 'status' => $newStatus,
                 'pid' => $planId,
             ]);
             set_flash('success', 'Plan "' . $target['plan_name'] . '" is now ' . $newStatus . '.');
         }
+        redirect('staff/plans.php');
+    }
+
+    if ($action === 'delete') {
+        $planId = (int) ($_POST['plan_id'] ?? 0);
+        if ($planId <= 0) {
+            set_flash('error', 'Invalid plan selected.');
+            redirect('staff/plans.php');
+        }
+
+        try {
+            $pdo->beginTransaction();
+
+            $curStmt = $pdo->prepare('SELECT plan_name FROM plans WHERE plan_id = :pid LIMIT 1 FOR UPDATE');
+            $curStmt->execute(['pid' => $planId]);
+            $target = $curStmt->fetch();
+
+            if (!$target) {
+                $pdo->rollBack();
+                set_flash('error', 'Plan not found.');
+            } else {
+                $memChk = $pdo->prepare('SELECT COUNT(*) FROM membership WHERE plan_id = :pid');
+                $memChk->execute(['pid' => $planId]);
+                $memCount = (int) $memChk->fetchColumn();
+
+                $reqChk = $pdo->prepare('SELECT COUNT(*) FROM request WHERE requested_plan_id = :pid');
+                $reqChk->execute(['pid' => $planId]);
+                $reqCount = (int) $reqChk->fetchColumn();
+
+                if ($memCount > 0 || $reqCount > 0) {
+                    $pdo->rollBack();
+                    set_flash('error', 'Cannot delete "' . $target['plan_name'] . '" because it is linked to existing membership or request records. Deactivate it instead.');
+                } else {
+                    $delStmt = $pdo->prepare('DELETE FROM plans WHERE plan_id = :pid');
+                    $delStmt->execute(['pid' => $planId]);
+                    $pdo->commit();
+                    set_flash('success', 'Plan "' . $target['plan_name'] . '" deleted.');
+                }
+            }
+        } catch (PDOException $e) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            set_flash('error', 'Could not delete this plan because it is still referenced by other records. Deactivate it instead.');
+        }
+
         redirect('staff/plans.php');
     }
 
@@ -60,38 +108,46 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $durationMonths = trim($_POST['duration_months'] ?? '');
     $price = trim($_POST['price'] ?? '');
 
-    if ($planName === '' || strlen($planName) > 100) {$errors[] = 'Plan name is required (maximum 100 characters).';
+    if ($planName === '' || strlen($planName) > 100) {
+        $errors[] = 'Plan name is required (maximum 100 characters).';
     }
-    if (!ctype_digit($durationMonths) || (int)$durationMonths < 1 || (int) $durationMonths > 120) {$errors[] = 'Duration must be a whole number of months between 1 and 120.';
+    if (!ctype_digit($durationMonths) || (int) $durationMonths < 1 || (int) $durationMonths > 120) {
+        $errors[] = 'Duration must be a whole number of months between 1 and 120.';
     }
-    if (!is_numeric($price) || (float)$price < 0 || (float) $price > 999999.99) {$errors[] = 'Price must be a valid amount of 0.00 or higher.';
+    if (!is_numeric($price) || (float) $price < 0 || (float) $price > 999999.99) {
+        $errors[] = 'Price must be a valid amount of 0.00 or higher.';
     }
 
     // Check unique plan_name
     if (empty($errors)) {
-        if ($planId > 0) {$dupStmt = $pdo->prepare(
+        if ($planId > 0) {
+            $dupStmt = $pdo->prepare(
                 'SELECT plan_id FROM plans WHERE plan_name = :plan_name AND plan_id <> :plan_id LIMIT 1'
-            );$dupStmt->execute([
+            );
+            $dupStmt->execute([
                 'plan_name' => $planName,
                 'plan_id' => $planId,
             ]);
         } else {
-            $dupStmt =$pdo->prepare('SELECT plan_id FROM plans WHERE plan_name = :plan_name LIMIT 1');
-            $dupStmt->execute(['plan_name' =>$planName]);
+            $dupStmt = $pdo->prepare('SELECT plan_id FROM plans WHERE plan_name = :plan_name LIMIT 1');
+            $dupStmt->execute(['plan_name' => $planName]);
         }
-        if ($dupStmt->fetch()) {$errors[] = 'A plan with that name already exists.';
+        if ($dupStmt->fetch()) {
+            $errors[] = 'A plan with that name already exists.';
         }
     }
 
     if (empty($errors)) {
-        $priceVal = round((float)$price, 2);
-        $durationVal = (int)$durationMonths;
+        $priceVal = round((float) $price, 2);
+        $durationVal = (int) $durationMonths;
 
-        if ($planId > 0) {$updStmt = $pdo->prepare(
+        if ($planId > 0) {
+            $updStmt = $pdo->prepare(
                 'UPDATE plans
                  SET plan_name = :plan_name, duration_months = :duration_months, price = :price
                  WHERE plan_id = :plan_id'
-            );$updStmt->execute([
+            );
+            $updStmt->execute([
                 'plan_name' => $planName,
                 'duration_months' => $durationVal,
                 'price' => $priceVal,
@@ -99,7 +155,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             ]);
             set_flash('success', 'Plan "' . $planName . '" updated.');
         } else {
-            $insStmt =$pdo->prepare(
+            $insStmt = $pdo->prepare(
                 "INSERT INTO plans (plan_name, duration_months, price, status)
                  VALUES (:plan_name, :duration_months, :price, 'active')"
             );
@@ -115,27 +171,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     // Keep edit mode context if validation failed during update
     if ($planId > 0) {
-        $editingPlan = ['plan_id' =>$planId];
+        $editingPlan = ['plan_id' => $planId];
     }
 }
 
-$plans =$pdo->query(
+$plans = $pdo->query(
     'SELECT p.plan_id, p.plan_name, p.duration_months, p.price, p.status,
-            COUNT(m.membership_id) AS membership_count
+            (SELECT COUNT(*) FROM membership m WHERE m.plan_id = p.plan_id) AS membership_count,
+            (SELECT COUNT(*) FROM request r WHERE r.requested_plan_id = p.plan_id) AS request_count
      FROM plans p
-     LEFT JOIN membership m ON m.plan_id = p.plan_id
-     GROUP BY p.plan_id, p.plan_name, p.duration_months, p.price, p.status
      ORDER BY p.status ASC, p.price ASC, p.plan_id ASC'
 )->fetchAll();
 
-$pageTitle = 'Manage Membership Plans';$pageSubtitle = 'Add, edit, or deactivate plans. Plans are never deleted so past memberships stay linked (BR-12).';
+$pageTitle = 'Manage Membership Plans';
+$pageSubtitle = 'Add, edit, deactivate, or delete unused plans. Used plans stay protected so history remains linked.';
 $activeNav = 'plans';
 require_once __DIR__ . '/../includes/header.php';
 ?>
 
 <?php if (!empty($errors)): ?>
   <div class="flash flash-error" role="alert">
-    <?php foreach ($errors as$error): ?>
+    <?php foreach ($errors as $error): ?>
       <div><?= e($error) ?></div>
     <?php endforeach; ?>
   </div>
@@ -185,7 +241,7 @@ require_once __DIR__ . '/../includes/header.php';
   <div class="panel-header">
     <div>
       <h2>All Membership Plans</h2>
-      <p><?= count($plans) ?> plan<?= count($plans) === 1 ? '' : 's' ?> configured. Deactivating hides a plan from new applications.</p>
+      <p><?= count($plans) ?> plan<?= count($plans) === 1 ? '' : 's' ?> configured. Deactivating hides a plan from new applications; only unused plans can be deleted.</p>
     </div>
   </div>
 
@@ -206,17 +262,28 @@ require_once __DIR__ . '/../includes/header.php';
         <?php if (empty($plans)): ?>
           <tr><td colspan="7" class="empty-cell">No plans created yet.</td></tr>
         <?php else: ?>
-          <?php foreach ($plans as$plan): ?>
+          <?php foreach ($plans as $plan): ?>
+            <?php
+              $memCount = (int) $plan['membership_count'];
+              $reqCount = (int) $plan['request_count'];
+              $isUsed = ($memCount > 0 || $reqCount > 0);
+            ?>
             <tr>
               <td>#<?= (int) $plan['plan_id'] ?></td>
               <td><strong><?= e($plan['plan_name']) ?></strong></td>
-              <td><?= (int) $plan['duration_months'] ?> month<?= (int)$plan['duration_months'] > 1 ? 's' : '' ?></td>
+              <td><?= (int) $plan['duration_months'] ?> month<?= (int) $plan['duration_months'] > 1 ? 's' : '' ?></td>
               <td><?= e(format_rm($plan['price'])) ?></td>
-              <td><?= (int) $plan['membership_count'] ?> membership<?= (int)$plan['membership_count'] === 1 ? '' : 's' ?></td>
+              <td>
+                <?= $memCount ?> membership<?= $memCount === 1 ? '' : 's' ?>
+                <?php if ($reqCount > 0): ?>
+                  <br /><small class="text-muted"><?= $reqCount ?> request<?= $reqCount === 1 ? '' : 's' ?></small>
+                <?php endif; ?>
+              </td>
               <td><span class="badge <?= e(badge_class($plan['status'])) ?>"><?= e($plan['status']) ?></span></td>
               <td>
                 <div class="actions-row">
                   <a class="btn btn-outline btn-sm" href="<?= e(url('staff/plans.php?edit_id=' . (int) $plan['plan_id'])) ?>">Edit</a>
+
                   <form
                     class="inline-form"
                     method="post"
@@ -230,6 +297,22 @@ require_once __DIR__ . '/../includes/header.php';
                       <?= $plan['status'] === 'active' ? 'Deactivate' : 'Activate' ?>
                     </button>
                   </form>
+
+                  <?php if (!$isUsed): ?>
+                    <form
+                      class="inline-form"
+                      method="post"
+                      action="<?= e(url('staff/plans.php')) ?>"
+                      data-confirm="Permanently delete this unused plan? This cannot be undone."
+                    >
+                      <?= csrf_field() ?>
+                      <input type="hidden" name="action" value="delete" />
+                      <input type="hidden" name="plan_id" value="<?= (int) $plan['plan_id'] ?>" />
+                      <button type="submit" class="btn btn-outline btn-sm" style="color:#B42318;border-color:#E7B5B8;background:#FFFFFF;">Delete</button>
+                    </form>
+                  <?php else: ?>
+                    <span class="text-muted" style="font-size:0.8rem;" title="Deactivate instead to preserve history">In use</span>
+                  <?php endif; ?>
                 </div>
               </td>
             </tr>
@@ -241,3 +324,4 @@ require_once __DIR__ . '/../includes/header.php';
 </section>
 
 <?php require_once __DIR__ . '/../includes/footer.php'; ?>
+                    
