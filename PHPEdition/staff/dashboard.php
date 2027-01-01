@@ -66,12 +66,13 @@ $expiringList =$pdo->query(
      JOIN users u ON u.user_id = m.user_id
      JOIN plans p ON p.plan_id = m.plan_id
      WHERE m.membership_status = 'active'
-       AND m.expiry_date BETWEEN CURDATE() AND DATE_ADD(CURDATE(), INTERVAL 7 DAY)
+     AND m.expiry_date BETWEEN CURDATE() AND DATE_ADD(CURDATE(), INTERVAL 7 DAY)
      ORDER BY m.expiry_date ASC
      LIMIT 5"
 )->fetchAll();
 
-$pageTitle = 'Staff Dashboard';$pageSubtitle = 'Operational overview for ' . $user['full_name'] . ' — memberships, payments, and requests.';$activeNav = 'dashboard';
+$pageTitle = 'Staff Dashboard';
+$activeNav = 'dashboard';
 require_once __DIR__ . '/../includes/header.php';
 ?>
 
