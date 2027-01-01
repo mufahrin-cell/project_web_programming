@@ -429,7 +429,6 @@ require_once __DIR__ . '/../includes/header.php';
       <article class="stat-card">
         <p><?= e($label) ?></p>
         <h3><?= e($val) ?></h3>
-        <small><?= e(format_date($from)) ?> - <?= e(format_date($to)) ?></small>
       </article>
     <?php endforeach; ?>
   </section>
