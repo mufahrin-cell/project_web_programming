@@ -1,0 +1,10 @@
+config/db_local.php
+vendor/
+uploads/*
+!uploads/evidence/
+uploads/evidence/*
+!uploads/evidence/.htaccess
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
