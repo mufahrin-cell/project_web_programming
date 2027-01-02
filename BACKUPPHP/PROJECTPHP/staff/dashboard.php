@@ -66,7 +66,7 @@ $expiringList =$pdo->query(
      JOIN users u ON u.user_id = m.user_id
      JOIN plans p ON p.plan_id = m.plan_id
      WHERE m.membership_status = 'active'
-       AND m.expiry_date BETWEEN CURDATE() AND DATE_ADD(CURDATE(), INTERVAL 7 DAY)
+     AND m.expiry_date BETWEEN CURDATE() AND DATE_ADD(CURDATE(), INTERVAL 7 DAY)
      ORDER BY m.expiry_date ASC
      LIMIT 5"
 )->fetchAll();
@@ -107,7 +107,6 @@ require_once __DIR__ . '/../includes/header.php';
     <div class="panel-header">
       <div>
         <h2>Pending Payments Queue</h2>
-        <p><?= $pendingPayments ?> awaiting staff verification (BR-04, BR-11).</p>
       </div>
       <a class="btn btn-primary btn-sm" href="<?= e(url('staff/payments.php')) ?>">Review All</a>
     </div>
@@ -146,7 +145,6 @@ require_once __DIR__ . '/../includes/header.php';
     <div class="panel-header">
       <div>
         <h2>Pending Requests Queue</h2>
-        <p><?= $pendingRequests ?> renewal / cancellation request<?= $pendingRequests === 1 ? '' : 's' ?>.</p>
       </div>
       <a class="btn btn-primary btn-sm" href="<?= e(url('staff/requests.php')) ?>">Review All</a>
     </div>
@@ -186,7 +184,6 @@ require_once __DIR__ . '/../includes/header.php';
   <div class="panel-header">
     <div>
       <h2>Memberships Expiring Within 7 Days</h2>
-      <p>Follow up or update status once past expiry date.</p>
     </div>
     <div class="actions-row">
       <a class="btn btn-outline btn-sm" href="<?= e(url('staff/search.php?tab=memberships&status=active')) ?>">Search Memberships</a>

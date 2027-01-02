@@ -78,7 +78,7 @@ if ($reportType === 'summary') {
         ['Rejected Payments Count (Period)', (string) (int) $paySummary['rejected_count']],
         ['Workouts Recorded (Period)', (string) $woTotal],
         ['Workouts Completed (Period)', (string) $woCompleted],
-        ['Workout Completion Rate (BR-09)', number_format($woRate, 1) . '% (' . $woCompleted . ' / ' . $woTotal . ')'],
+        ['Workout Completion Rate', number_format($woRate, 1) . '% (' . $woCompleted . ' / ' . $woTotal . ')'],
     ];
 } elseif ($reportType === 'memberships') {
     $reportTitle = 'ActiveFit Membership Report';
@@ -208,7 +208,7 @@ if ($reportType === 'summary') {
     $metaStats = [
         'Sessions Recorded' => (string) $totalWo,
         'Sessions Completed' => (string) $completed,
-        'Completion Rate (BR-09)' => number_format($rate, 1) . '% (' . $completed . ' / ' . $totalWo . ')',
+        'Completion Rate' => number_format($rate, 1) . '% (' . $completed . ' / ' . $totalWo . ')',
     ];
 }
 
@@ -429,7 +429,6 @@ require_once __DIR__ . '/../includes/header.php';
       <article class="stat-card">
         <p><?= e($label) ?></p>
         <h3><?= e($val) ?></h3>
-        <small><?= e(format_date($from)) ?> - <?= e(format_date($to)) ?></small>
       </article>
     <?php endforeach; ?>
   </section>
@@ -443,7 +442,6 @@ require_once __DIR__ . '/../includes/header.php';
     </div>
     <div class="actions-row">
       <a class="btn btn-primary btn-sm" href="<?= e(url('staff/report_pdf.php?' . $exportQuery)) ?>">Export PDF</a>
-      <button type="button" class="btn btn-outline btn-sm" onclick="window.print()">Print / Save as PDF</button>
     </div>
   </div>
 

@@ -144,7 +144,6 @@ require_once __DIR__ . '/../includes/header.php';
   <div class="panel-header">
     <div>
       <h2>Pending Requests Queue</h2>
-      <p><?= count($pendingList) ?> pending request<?= count($pendingList) === 1 ? '' : 's' ?> awaiting review.</p>
     </div>
   </div>
 
@@ -224,7 +223,6 @@ require_once __DIR__ . '/../includes/header.php';
   <div class="panel-header">
     <div>
       <h2>Processed Request History</h2>
-      <p>Latest 100 approved or rejected requests.</p>
     </div>
   </div>
 

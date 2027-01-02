@@ -150,10 +150,7 @@ require_once __DIR__ . '/../includes/header.php';
 <div class="grid-2">
   <section class="panel">
     <div class="panel-header">
-      <div>
-        <h2>Personal Information</h2>
-        <p>Keep your name, email, and phone number up to date.</p>
-      </div>
+      <h2>Personal Information</h2>
     </div>
 
     <form class="form-stack" method="post" action="<?= e(url('member/profile.php')) ?>">
@@ -183,10 +180,7 @@ require_once __DIR__ . '/../includes/header.php';
 
   <section class="panel">
     <div class="panel-header">
-      <div>
-        <h2>Change Password</h2>
-        <p>Enter your current password before setting a new one.</p>
-      </div>
+      <h2>Change Password</h2>
     </div>
 
     <form class="form-stack" method="post" action="<?= e(url('member/profile.php')) ?>">

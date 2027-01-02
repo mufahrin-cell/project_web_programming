@@ -68,10 +68,7 @@ require_once __DIR__ . '/../includes/header.php';
 
 <section class="panel">
   <div class="panel-header">
-    <div>
-      <h2>Add Body Weight Measurement</h2>
-      <p>Each new check-in adds a new row to preserve your history.</p>
-    </div>
+    <h2>Add Body Weight Measurement</h2>
   </div>
 
   <form class="form-stack" method="post" action="<?= e(url('member/weight.php')) ?>">
@@ -91,7 +88,7 @@ require_once __DIR__ . '/../includes/header.php';
 
     <div class="field">
       <label for="notes">Notes (optional)</label>
-      <textarea id="notes" name="notes" placeholder="e.g. Morning weigh-in before breakfast"><?= e($notes) ?></textarea>
+      <textarea id="notes" name="notes" placeholder="Any Notes"><?= e($notes) ?></textarea>
     </div>
 
     <div class="actions-row">
@@ -103,10 +100,7 @@ require_once __DIR__ . '/../includes/header.php';
 
 <section class="panel">
   <div class="panel-header">
-    <div>
-      <h2>Measurement History</h2>
-      <p><?= count($records) ?> record<?= count($records) === 1 ? '' : 's' ?> stored (no delete — FR-20).</p>
-    </div>
+    <h2>Measurement History</h2>
   </div>
   <div class="table-wrap">
     <table>

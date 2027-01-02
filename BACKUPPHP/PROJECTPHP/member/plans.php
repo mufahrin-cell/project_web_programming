@@ -35,7 +35,7 @@ require_once __DIR__ . '/../includes/header.php';
       <div>
         <h2>Current Subscription Status</h2>
         <p>
-          <strong><?= e($openMembership['plan_name']) ?></strong> —
+          <strong><?= e($openMembership['plan_name']) ?></strong> 
           <span class="badge <?= e(badge_class($openMembership['membership_status'])) ?>"><?= e($openMembership['membership_status']) ?></span>
           <?php if ($openMembership['membership_status'] === 'active' && !empty($openMembership['expiry_date'])): ?>
             (expires <?= e(format_date($openMembership['expiry_date'])) ?>)

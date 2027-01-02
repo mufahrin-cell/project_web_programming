@@ -22,6 +22,7 @@ CREATE TABLE IF NOT EXISTS plans (
   plan_name VARCHAR(100) NOT NULL,
   duration_months TINYINT UNSIGNED NOT NULL,
   price DECIMAL(8,2) NOT NULL,
+  description TEXT NULL,
   status ENUM('active', 'inactive') NOT NULL DEFAULT 'active',
   PRIMARY KEY (plan_id),
   UNIQUE KEY uq_plans_name (plan_name),
@@ -111,6 +112,20 @@ CREATE TABLE IF NOT EXISTS record (
   CONSTRAINT fk_record_user FOREIGN KEY (user_id)
     REFERENCES users (user_id) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Table: bmi_record
+CREATE TABLE IF NOT EXISTS bmi_record (
+  bmi_id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  record_date DATE NOT NULL,
+  height_cm DECIMAL(5,1) NOT NULL,
+  weight_kg DECIMAL(5,2) NOT NULL,
+  bmi DECIMAL(6,2) NOT NULL,
+  user_id INT UNSIGNED NOT NULL,
+  PRIMARY KEY (bmi_id),
+  KEY idx_bmi_user (user_id),
+  CONSTRAINT fk_bmi_user FOREIGN KEY (user_id)
+    REFERENCES users (user_id) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci; 
 
 -- Default membership plans
 INSERT IGNORE INTO plans (plan_name, duration_months, price, status) VALUES

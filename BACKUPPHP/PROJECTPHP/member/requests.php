@@ -136,10 +136,8 @@ require_once __DIR__ . '/../includes/header.php';
 
 <section class="panel">
   <div class="panel-header">
-    <div>
-      <h2>Submit a Request</h2>
-      <p>Choose whether you want to renew your membership or request cancellation.</p>
-    </div>
+    <h2>Submit a Request</h2>
+
   </div>
 
   <?php if (!$canRenew && !$canCancel): ?>
@@ -178,7 +176,7 @@ require_once __DIR__ . '/../includes/header.php';
 
       <div class="field">
         <label for="reason">Reason / Notes (optional)</label>
-        <textarea id="reason" name="reason" placeholder="Share any details or reason for staff review..."><?= e($reason) ?></textarea>
+        <textarea id="reason" name="reason" placeholder="Reason / Notes"><?= e($reason) ?></textarea>
       </div>
 
       <div class="actions-row">
@@ -190,10 +188,7 @@ require_once __DIR__ . '/../includes/header.php';
 
 <section class="panel">
   <div class="panel-header">
-    <div>
-      <h2>Request History</h2>
-      <p>Track all submitted renewal and cancellation requests (FR-20).</p>
-    </div>
+    <h2>Request History</h2>
   </div>
   <div class="table-wrap">
     <table>

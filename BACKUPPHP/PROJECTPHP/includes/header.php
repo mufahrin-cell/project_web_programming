@@ -27,6 +27,7 @@ if ($role === 'staff') {
         ['key' => 'weight', 'label' => 'Body Weight', 'href' => 'member/weight.php'],
         ['key' => 'workout', 'label' => 'Workouts', 'href' => 'member/workout.php'],
         ['key' => 'progress', 'label' => 'Progress', 'href' => 'member/progress.php'],
+        ['key' => 'bmi', 'label' => 'BMI Calculator', 'href' => 'member/bmi.php'], 
         ['key' => 'profile', 'label' => 'Profile', 'href' => 'member/profile.php'],
     ];
 }

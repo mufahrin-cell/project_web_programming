@@ -217,7 +217,6 @@ require_once __DIR__ . '/../includes/header.php';
   <div class="panel-header">
     <div>
       <h2>Pending Payments Queue</h2>
-      <p><?= count($pendingPayments) ?> payment<?= count($pendingPayments) === 1 ? '' : 's' ?> awaiting verification. Confirming sets start date and calculates expiry automatically.</p>
     </div>
   </div>
 
@@ -317,8 +316,7 @@ require_once __DIR__ . '/../includes/header.php';
 <section class="panel">
   <div class="panel-header">
     <div>
-      <h2>Subscription Status Management (FR-09)</h2>
-      <p>Update existing memberships (for example, marking past-due subscriptions as expired or cancelling).</p>
+      <h2>Subscription Status Management</h2>
     </div>
   </div>
 
@@ -378,7 +376,6 @@ require_once __DIR__ . '/../includes/header.php';
   <div class="panel-header">
     <div>
       <h2>Processed Payment History</h2>
-      <p>Latest 100 verified or rejected payment records (FR-20).</p>
     </div>
   </div>
 

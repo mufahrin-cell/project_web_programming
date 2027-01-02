@@ -222,10 +222,7 @@ require_once __DIR__ . '/../includes/header.php';
 
 <section class="panel">
   <div class="panel-header">
-    <div>
-      <h2>Make a Payment</h2>
-      <p>Amount follows your selected membership plan.</p>
-    </div>
+    <h2>Make a Payment</h2>
     <a class="btn btn-outline btn-sm" href="<?= e(url('member/plans.php')) ?>">View Plans</a>
   </div>
 
@@ -304,7 +301,7 @@ require_once __DIR__ . '/../includes/header.php';
         </div>
 
         <div class="field">
-          <label for="evidence">Receipt Proof (Optional — JPG, PNG, WEBP, PDF, max 5 MB)</label>
+          <label for="evidence">Receipt Proof (Optional) (JPG, PNG, WEBP, PDF, max 5 MB)</label>
           <input type="file" id="evidence" name="evidence" accept=".jpg,.jpeg,.png,.webp,.pdf">
         </div>
       </div>
@@ -324,11 +321,8 @@ require_once __DIR__ . '/../includes/header.php';
 </section>
 
 <section class="panel">
-  <div class="panel-header">
-    <div>
-      <h2>My Payment History</h2>
-      <p><?= count($history) ?> record<?= count($history) === 1 ? '' : 's' ?> kept for tracking.</p>
-    </div>
+  <div class="panel-header">  
+    <h2>My Payment History</h2>
   </div>
 
   <div class="table-wrap">

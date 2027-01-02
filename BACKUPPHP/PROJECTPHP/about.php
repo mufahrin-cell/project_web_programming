@@ -73,7 +73,7 @@ if (is_file($aboutFile)) {
       </article>
       <article class="info-card">
         <h3>Contact Support</h3>
-        <p>Questions about plans or account access? Reach our front desk at <strong>support@activefit.my</strong>.</p>
+        <p>Any inquiries? Reach our front desk at <strong>support@activefit.my</strong>.</p>
       </article>
     </div>
   </div>

@@ -125,7 +125,6 @@ require_once __DIR__ . '/../includes/header.php';
   <div class="panel-header">
     <div>
       <h2>About Us Description</h2>
-      <p>Changes appear immediately on the public About Us page.</p>
     </div>
     <a class="btn btn-outline btn-sm" href="../about.php" target="_blank" rel="noopener">Preview About Us</a>
   </div>
@@ -167,11 +166,8 @@ require_once __DIR__ . '/../includes/header.php';
 
 <section class="panel">
   <div class="panel-header">
-    <div>
-      <h2>Subscription Plan Descriptions</h2>
-      <p>Enter one perk per line. Each line becomes a checked item on the plan card.</p>
-    </div>
-    <a class="btn btn-outline btn-sm" href="../plans.php" target="_blank" rel="noopener">Preview Plans</a>
+    <h2>Subscription Plan Descriptions</h2>
+    <a class="btn btn-outline btn-sm" href="../subscriptionplan.php" target="_blank" rel="noopener">Preview Plans</a>
   </div>
 
   <?php if ($plansDbError !== ''): ?>

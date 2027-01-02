@@ -104,10 +104,7 @@ require_once __DIR__ . '/../includes/header.php';
 
 <section class="panel">
   <div class="panel-header">
-    <div>
-      <h2>New Membership Application</h2>
-      <p>The membership charge is automatically calculated from the selected plan price.</p>
-    </div>
+    <h2>New Membership Application</h2>
   </div>
 
   <?php if ($openMembership): ?>
@@ -145,7 +142,7 @@ require_once __DIR__ . '/../includes/header.php';
       </div>
 
       <div class="panel" style="background: var(--bg);">
-        <p class="text-muted">Charge Summary (stored plan price — FR-06 / BR-05)</p>
+        <p class="text-muted">Charge Summary</p>
         <h3 id="chargeAmount"><?= e(format_rm($planMap[$selectedPlanId]['price'])) ?></h3>
         <p class="text-muted" id="chargeDuration">
           Duration: <?= (int) $planMap[$selectedPlanId]['duration_months'] ?> month<?= (int) $planMap[$selectedPlanId]['duration_months'] > 1 ? 's' : '' ?>
@@ -163,10 +160,7 @@ require_once __DIR__ . '/../includes/header.php';
 
 <section class="panel">
   <div class="panel-header">
-    <div>
-      <h2>My Membership History</h2>
-      <p>Past records are preserved permanently (FR-20).</p>
-    </div>
+    <h2>My Membership History</h2>
   </div>
   <div class="table-wrap">
     <table>
